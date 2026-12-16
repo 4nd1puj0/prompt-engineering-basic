@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Engineering untuk Analisis Data dan Dashboard Visualisasi</title>
+<style id="deck-style">
+:root{
+  --navy:#14213D; --teal:#0F766E; --teal-soft:#E1EFEB; --amber:#E8A33D; --amber-ink:#8A4B0B;
+  --bg:#F7F6F1; --paper:#FFFEFB; --ink:#14213D; --soft:#4A5568; --line:#D9D6CC; --on-dark:#F7F6F1; --on-dark-soft:#C9D3E3; --mint:#7DD3C0;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Menlo,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B1324;overflow:hidden;font-family:var(--sans);color:var(--ink)}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;background:var(--bg);overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.4)}
+.slide{position:absolute;inset:0;padding:64px 96px 104px;display:none;flex-direction:column;gap:26px;background:var(--bg);color:var(--ink)}
+.slide.active{display:flex}
+.slide.dark{background:var(--navy);color:var(--on-dark)}
+.notes{display:none}
+.eyebrow{font-size:22px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0}
+.dark .eyebrow{color:var(--mint)}
+h1,h2{margin:0;font-weight:750;letter-spacing:-.01em}
+h1{font-size:76px;line-height:1.08}
+h2{font-size:50px;line-height:1.12}
+.head{display:flex;flex-direction:column;gap:10px}
+.lead{font-size:30px;line-height:1.4;color:var(--soft);margin:0}
+.dark .lead{color:var(--on-dark-soft)}
+p{margin:0}
+.t26{font-size:26px;line-height:1.4}
+.t28{font-size:28px;line-height:1.4}
+.soft{color:var(--soft)} .dark .soft{color:var(--on-dark-soft)}
+b{font-weight:700}
+.row{display:flex;gap:28px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:18px;flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+.card h3{margin:0;font-size:30px;color:var(--teal);line-height:1.2}
+.card p{font-size:25px;line-height:1.4;color:var(--soft)}
+.card .k{font-size:22px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.05em}
+.chip{display:inline-block;font-size:22px;font-weight:700;background:var(--amber);color:var(--navy);padding:6px 18px;border-radius:999px}
+.chip.teal{background:var(--teal-soft);color:#0F5C55}
+.pill{font-size:24px;font-weight:700;color:var(--navy);background:var(--mint);padding:8px 20px;border-radius:999px;border:0;cursor:pointer;font-family:var(--sans)}
+.prompt{position:relative;background:var(--paper);border-left:10px solid var(--teal);border-radius:12px;padding:20px 28px 22px;color:var(--ink);display:flex;flex-direction:column;gap:8px}
+.prompt.bad{border-left-color:var(--amber)}
+.plabel{font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.prompt.bad .plabel{color:var(--amber-ink)}
+.ptext{font-family:var(--mono);font-size:23px;line-height:1.45;white-space:pre-wrap;color:var(--ink)}
+.ptext.big{font-size:38px;line-height:1.3}
+.prompt:not(:has(.plabel)){padding-top:48px}
+.timer{align-self:flex-start}
+.col:has(.prompt.step.on) textarea.fix{display:none}
+.copy{position:absolute;top:12px;right:14px;font:700 19px var(--sans);background:var(--teal);color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer}
+.copy.ok{background:var(--navy)}
+.why{font-size:24px;line-height:1.4;color:var(--soft)}
+.dark .why{color:var(--on-dark-soft)}
+table.t{border-collapse:collapse;width:100%;font-size:24px}
+table.t th{background:var(--navy);color:var(--on-dark);text-align:left;padding:12px 18px;font-weight:700}
+table.t td{background:var(--paper);color:var(--ink);padding:12px 18px;border-bottom:2px solid var(--line);vertical-align:top;line-height:1.35}
+.dark table.t th{background:var(--teal)}
+table.t .num{text-align:right;font-variant-numeric:tabular-nums}
+code,.code{font-family:var(--mono);font-size:.92em}
+.step{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.step.on{opacity:1;transform:none}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tab{font:700 23px var(--sans);padding:10px 22px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.dark .tab{background:transparent;color:var(--on-dark);border-color:#3A4A6B}
+.dark .tab.on{background:var(--mint);border-color:var(--mint);color:var(--navy)}
+.pane{display:none;flex-direction:column;gap:18px}
+.pane.on{display:flex}
+.btn{font:700 22px var(--sans);background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 20px;cursor:pointer;align-self:flex-start}
+.dark .btn{background:var(--mint);color:var(--navy)}
+.btn.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal)}
+.timer{font:700 22px var(--sans);background:var(--amber);color:var(--navy);border:0;border-radius:999px;padding:6px 18px;cursor:pointer}
+.task{font-size:30px;line-height:1.4}
+.lv{border:2px dashed var(--teal);border-radius:12px;padding:12px 20px;font-size:23px;line-height:1.4;color:var(--ink);background:var(--teal-soft)}
+.lv b{color:#0F5C55}
+.dark .lv{background:transparent;color:var(--on-dark);border-color:var(--mint)}
+.dark .lv b{color:var(--mint)}
+textarea.fix{width:100%;flex:1;min-height:160px;font:23px/1.45 var(--mono);padding:16px;border-radius:12px;border:2px solid #3A4A6B;background:#1C2B4A;color:var(--on-dark);resize:none}
+.goal{display:grid;grid-template-columns:60px 1fr 230px;align-items:center;padding:14px 0;border-top:2px solid var(--line)}
+.goal .n{font-size:34px;font-weight:800;color:var(--teal)}
+.goal .g{font-size:29px;line-height:1.3}
+.goal .l{font-size:21px;font-weight:700;color:#0F5C55;background:var(--teal-soft);border-radius:999px;padding:6px 14px;text-align:center}
+.agenda-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.agenda-row .tag{font:600 21px var(--sans);padding:6px 14px;border-radius:8px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.mn{font-size:54px;font-weight:800;color:var(--navy);line-height:1.1}
+.mn span{color:var(--teal);text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:8px}
+.claim{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}
+.claim:last-child{border-bottom:0}
+.claim .c{font-size:25px;line-height:1.35}
+.verdict{font-size:22px;font-weight:700;line-height:1.35}
+.verdict.ok{color:#0F5C55}.verdict.no{color:var(--amber-ink)}
+.flow{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:stretch}
+.flow .arrow{display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--teal)}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.big3 .n{font-size:96px;font-weight:800;color:var(--mint);line-height:1}
+.big3 h3{font-size:34px;margin:8px 0 6px;color:var(--on-dark)}
+.big3 p{font-size:26px;line-height:1.4;color:var(--on-dark-soft)}
+.check{display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:start;padding:14px 0;border-top:2px solid var(--line)}
+.check .box{width:46px;height:46px;border:4px solid var(--teal);border-radius:10px;margin-top:2px}
+.check p{font-size:30px;line-height:1.3}
+.check .s{font-size:24px;color:var(--soft);margin-top:4px}
+.quiz{display:flex;flex-direction:column;gap:10px}
+.quiz .q{font-size:26px;line-height:1.35;font-weight:600;min-height:106px}
+.opt{font:600 23px var(--sans);text-align:left;padding:10px 16px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.opt.ok{border-color:var(--teal);background:var(--teal-soft)}
+.opt.no{border-color:var(--amber);background:#FBEBD3}
+.fb{font-size:22px;line-height:1.35;min-height:60px;color:var(--soft)}
+.kpi{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:14px 20px}
+.kpi .v{font-size:40px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi .k{font-size:20px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+select.f{font:600 22px var(--sans);padding:6px 12px;border-radius:8px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+.shot img{max-width:100%;max-height:300px;border-radius:10px;border:2px solid var(--line)}
+/* chrome */
+#foot{position:absolute;left:96px;right:96px;bottom:34px;display:flex;justify-content:space-between;font-size:19px;color:var(--soft);pointer-events:none;z-index:5}
+#stage.isdark #foot{color:var(--on-dark-soft)}
+#prog{position:absolute;left:0;bottom:0;height:8px;background:var(--teal);z-index:5;transition:width .3s}
+#tools{position:fixed;right:14px;top:10px;display:flex;gap:6px;opacity:.12;transition:opacity .2s;z-index:20}
+#tools:hover{opacity:1}
+#tools button{font:600 13px var(--sans);background:#1C2B4A;color:#fff;border:1px solid #3A4A6B;border-radius:6px;padding:6px 10px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(11,19,36,.96);z-index:30;display:none;overflow:auto;padding:28px}
+.overlay.on{display:block}
+#ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.thumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;cursor:pointer;border:3px solid transparent;background:var(--bg)}
+.thumb.cur{border-color:var(--amber)}
+.thumb .inner{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+.thumb .inner .slide{display:flex}
+.thumb .inner .step{opacity:1;transform:none}
+.thumb .lbl{position:absolute;left:8px;top:6px;background:var(--navy);color:#fff;font:700 14px var(--sans);padding:2px 8px;border-radius:4px;z-index:2}
+#agendaBox{max-width:760px;margin:40px auto;color:#fff;font-family:var(--sans)}
+#agendaBox h2{font-size:34px;margin-bottom:18px}
+#agendaBox button{display:block;width:100%;text-align:left;font:600 22px var(--sans);background:#1C2B4A;color:#fff;border:1px solid #3A4A6B;border-radius:10px;padding:14px 18px;margin-bottom:10px;cursor:pointer}
+#agendaBox button span{color:var(--mint);margin-right:12px}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--navy);color:#fff;font:600 16px var(--sans);padding:8px 16px;border-radius:8px;display:none;z-index:40}
+@media print{html,body{overflow:visible;background:#fff}#stage{position:static;transform:none!important;box-shadow:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+<!-- 1 -->
+<section class="slide dark" data-seg="Pembuka" data-time="0–5" data-title="Judul">
+<div style="flex:1"></div>
+<p class="eyebrow">Seminar HIMASADA · Sains Data ITSB</p>
+<h1 style="max-width:1300px">Prompt Engineering untuk Analisis Data dan Dashboard Visualisasi</h1>
+<p class="lead" style="margin-top:10px">Dr. Andi Pujo Rahadi, M.Sc.<br>Institut Teknologi Sains Bandung · Kamis, 17 Desember 2026</p>
+<div style="flex:1"></div>
+<p class="soft t26">Navigasi: ← → atau klik · A agenda · O ringkasan · S mode pembicara · F layar penuh</p>
+<aside class="notes">Menit 0–0,5.
+Selamat pagi/siang. Hari ini kita belajar cara "berbicara" dengan AI supaya membantu analisis data dan membuat dashboard, tanpa membuat kita malas berpikir.
+Sebelum mulai, buka mode pembicara dengan tombol S dan mulai timer (tombol T atau di jendela pembicara).
+Transisi: "Saya mulai dengan satu eksperimen kecil."</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-seg="Pembuka" data-title="Hook: data sama, prompt beda">
+<div class="head"><p class="eyebrow">Eksperimen kecil</p><h2>Data sama, prompt beda: Rp136,7 juta atau Rp81,8 juta?</h2></div>
+<div class="grid2">
+<div class="col">
+<div class="prompt bad nocopy"><p class="plabel">Prompt asal</p><p class="ptext big">Analisis data ini.</p></div>
+<div class="card"><p class="k">Jika kolom total dijumlahkan apa adanya</p><p style="font-size:56px;font-weight:800;color:var(--amber-ink)">Rp136,7 juta</p><p>Duplikat, outlier, dan salah hitung ikut terjumlah.</p></div>
+</div>
+<div class="col step">
+<div class="prompt nocopy"><p class="plabel">Prompt terstruktur</p><p class="ptext">Kamu analis data UMKM. Laporkan dulu masalah kualitas data. Jangan ubah data sebelum saya setujui.</p></div>
+<div class="card"><p class="k">Setelah data dibersihkan</p><p style="font-size:56px;font-weight:800;color:var(--teal)">Rp81,8 juta</p><p>Angka mentah 67% lebih besar, hanya karena 23 baris bermasalah.</p></div>
+</div>
+</div>
+<p class="chip step" style="align-self:flex-start">Angkat tangan: siapa pernah memakai angka dari AI tanpa mengeceknya?</p>
+<aside class="notes">Menit 0,5–3.
+Ini data penjualan satu UMKM fiktif, Toko Keripik Bu Sari, 1.500 transaksi sepanjang 2025. Kita akan memakainya dari awal sampai dashboard.
+Kalau kolom total dijumlahkan apa adanya, hasilnya Rp136,7 juta. Klik: setelah duplikat, outlier, dan salah hitung dibersihkan, angkanya Rp81,8 juta. Angka mentah 67% lebih besar.
+Pesannya: AI bisa saja memberi angka pertama itu kalau prompt kita asal. Bukan karena AI bodoh, tetapi karena kita tidak memberi konteks dan batasan. (Catatan: hasil AI bisa berbeda tiap dijalankan; yang pasti adalah angka di slide ini, sudah dihitung dari data.)
+Klik lagi untuk polling. Pertanyaan: "Siapa pernah memakai angka dari AI tanpa mengecek?" Hitung kasar tangan yang terangkat.
+Transisi: "Setelah sesi ini, saya ingin Anda bisa melakukan lima hal."</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-seg="Pembuka" data-title="Tujuan belajar dan agenda">
+<div class="head"><p class="eyebrow">Tujuan belajar</p><h2>Setelah sesi ini, Anda mampu…</h2></div>
+<div>
+<div class="goal"><span class="n">1</span><span class="g"><b>Mengidentifikasi</b> lima komponen prompt terstruktur</span><span class="l">C2 · Memahami</span></div>
+<div class="goal"><span class="n">2</span><span class="g"><b>Menyusun</b> prompt terstruktur untuk tugas analisis data</span><span class="l">C3 · Menerapkan</span></div>
+<div class="goal"><span class="n">3</span><span class="g"><b>Menggunakan</b> AI untuk EDA secara bertahap</span><span class="l">C3 · Menerapkan</span></div>
+<div class="goal"><span class="n">4</span><span class="g"><b>Memeriksa</b> jawaban AI dengan mencocokkannya ke data asli</span><span class="l">C5 · Mengevaluasi</span></div>
+<div class="goal"><span class="n">5</span><span class="g"><b>Merancang</b> dashboard sederhana bersama AI untuk pengguna tertentu</span><span class="l">C6 · Mencipta</span></div>
+</div>
+<div class="agenda-row noadv"><span class="t26 soft">Agenda:</span>
+<button class="tag" onclick="goSeg('Dasar prompt engineering')">Dasar prompt</button>
+<button class="tag" onclick="goSeg('Prompt untuk analisis data')">Analisis data</button>
+<button class="tag" onclick="goSeg('Prompt untuk dashboard')">Dashboard</button>
+<button class="tag" onclick="goSeg('Etika dan verifikasi')">Etika</button>
+<button class="tag" onclick="goSeg('Penutup')">Penutup</button></div>
+<aside class="notes">Menit 3–5.
+Bacakan cepat lima tujuan. EDA = Exploratory Data Analysis, yaitu eksplorasi awal data sebelum analisis lanjut.
+Tujuan 4 adalah inti hari ini: AI boleh membantu, tapi kita yang bertanggung jawab atas angkanya.
+Indikator di akhir sesi: (1) menandai ≥3 komponen hilang dalam 1 menit; (2) memperbaiki prompt jadi ≥4 komponen dalam 2 menit; (3) mengusulkan prompt lanjutan saat Demo A; (4) menemukan ≥1 kesalahan jawaban AI dan cara mengeceknya; (5) saat Demo B, sebelum B1 dijalankan, 2–3 mahasiswa mengusulkan 3–4 visual untuk Bu Sari beserta alasan pemilihan grafiknya.
+Transisi: "Kita mulai dari latihan satu menit."</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide dark" data-seg="Dasar prompt engineering" data-time="5–17" data-title="Aktivitas 1: apa yang hilang?">
+<div class="head"><p class="eyebrow">Aktivitas 1</p><h2>Apa yang hilang dari prompt ini?</h2></div>
+<div style="display:flex;gap:14px;align-items:center"><span class="chip">1 menit · sendiri</span><button class="timer" data-sec="60">Mulai 1:00</button></div>
+<div class="prompt bad nocopy"><p class="plabel">Prompt buruk</p><p class="ptext big">Tolong analisis data mahasiswa kampus dan buatkan grafik yang bagus.</p></div>
+<p class="task">Tandai minimal tiga hal yang tidak ada. Tulis jawaban di kertas atau kolom chat.</p>
+<aside class="notes">Menit 5–6,5. Indikator tujuan 1.
+Klik tombol timer. Beri 1 menit. Jangan beri petunjuk dulu.
+Setelah waktu habis, minta 3–4 mahasiswa membacakan jawaban. Catat di papan kata-kata yang muncul: "datanya apa?", "grafik apa?", "untuk siapa?".
+Kunci: tidak ada peran; konteks hanya "data mahasiswa kampus"; tugas "analisis" terlalu umum; format "grafik yang bagus" tidak jelas; tidak ada batasan. Benar bila ≥3 dari 5 disebut.
+Transisi: "Jawaban Anda ternyata bisa dikelompokkan jadi lima komponen."</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-seg="Dasar prompt engineering" data-title="Anatomi prompt: Pak, Kasi Tau Film Baru">
+<div class="head"><p class="eyebrow">Anatomi prompt</p><h2>Prompt yang baik punya lima komponen</h2></div>
+<p class="mn">“<span>P</span>ak, <span>K</span>asi <span>T</span>au <span>F</span>ilm <span>B</span>aru”</p>
+<table class="t">
+<tr><th style="width:190px">Komponen</th><th>Pertanyaan kunci</th><th>Contoh untuk Toko Bu Sari</th><th class="step" style="width:330px">Di prompt Aktivitas 1</th></tr>
+<tr><td><b>Peran</b></td><td>Sebagai siapa AI menjawab?</td><td>“Kamu analis data UMKM.”</td><td class="step">Tidak ada</td></tr>
+<tr><td><b>Konteks</b></td><td>Data apa, kolom apa, untuk siapa?</td><td>“Data penjualan 2025, 10 kolom.”</td><td class="step">Hanya “data mahasiswa”</td></tr>
+<tr><td><b>Tugas</b></td><td>Apa persisnya yang dihitung?</td><td>“Hitung pendapatan per bulan.”</td><td class="step">“Analisis” terlalu umum</td></tr>
+<tr><td><b>Format</b></td><td>Jawaban berbentuk apa?</td><td>“Satu tabel, lalu 3 poin.”</td><td class="step">“Grafik bagus” tidak jelas</td></tr>
+<tr><td><b>Batasan</b></td><td>Apa yang tidak boleh dilakukan?</td><td>“Jangan ubah data dulu.”</td><td class="step">Tidak ada</td></tr>
+</table>
+<p class="lv"><b>Level lanjut:</b> Format bisa berupa skema JSON atau kode pandas yang langsung bisa dijalankan.</p>
+<aside class="notes">Menit 6,5–8,5.
+Jembatan keledai: "Pak, Kasi Tau Film Baru" = Peran, Konteks, Tugas, Format, Batasan.
+Analogi untuk semester awal: bayangkan memberi tugas ke asisten baru yang belum kenal data kita. Apa saja yang perlu kita jelaskan?
+Klik untuk memunculkan kolom pembahasan Aktivitas 1, baris demi baris (5 klik setelah judul kolom).
+Untuk semester atas: konteks idealnya memuat nama kolom, tipe data, jumlah baris; format bisa diminta berupa kode yang bisa langsung dijalankan.
+Pertanyaan: "Komponen mana yang paling sering Anda lupakan?"
+Transisi: "Mari lihat bedanya pada tiga contoh nyata."</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-seg="Dasar prompt engineering" data-title="Prompt buruk vs prompt baik">
+<div class="head"><p class="eyebrow">Buruk vs baik</p><h2>Prompt baik bukan lebih panjang, tetapi lebih jelas</h2></div>
+<div class="tabs"><button class="tab on">1 · Ringkasan data</button><button class="tab">2 · Meminta grafik</button><button class="tab">3 · Membaca korelasi</button></div>
+<div class="pane on"><div class="grid2">
+<div class="col"><div class="prompt bad"><p class="plabel">Buruk</p><p class="ptext big">Jelaskan dataset ini.</p></div><p class="why"><b>Kurang:</b> AI tidak tahu data apa, untuk apa, dan bentuk jawaban yang diinginkan.</p><button class="btn ghost" data-reveal=".step">Tampilkan versi baik</button></div>
+<div class="col step"><div class="prompt"><p class="plabel">Baik</p><p class="ptext">Kamu analis data UMKM. File terlampir berisi data penjualan Toko Keripik Bu Sari tahun 2025.
+Sebutkan jumlah baris dan kolom, tipe data tiap kolom, dan 3 kolom terpenting untuk analisis penjualan.
+Sajikan dalam tabel. Jangan menghitung statistik apa pun dulu.</p></div><p class="why"><b>Lebih baik:</b> ada peran, konteks, tugas spesifik, format tabel, dan batasan.</p></div>
+</div></div>
+<div class="pane"><div class="grid2">
+<div class="col"><div class="prompt bad"><p class="plabel">Buruk</p><p class="ptext big">Buatkan grafik penjualan.</p></div><p class="why"><b>Kurang:</b> penjualan apa, per apa, grafik jenis apa? Hasilnya bisa berbeda tiap kali.</p><button class="btn ghost" data-reveal=".step">Tampilkan versi baik</button></div>
+<div class="col step"><div class="prompt"><p class="plabel">Baik</p><p class="ptext">Dari data terlampir, buat grafik garis total pendapatan per bulan tahun 2025.
+Sumbu x: bulan Januari–Desember. Sumbu y: pendapatan dalam juta rupiah.
+Judul grafik berupa satu kalimat kesimpulan. Pakai satu warna dan tampilkan kode Python-nya.</p></div><p class="why"><b>Lebih baik:</b> jenis grafik, ukuran, sumbu, dan judul jelas; kodenya bisa dicek.</p></div>
+</div></div>
+<div class="pane"><div class="grid2">
+<div class="col"><div class="prompt bad"><p class="plabel">Buruk</p><p class="ptext big">Apakah rating memengaruhi penjualan?</p></div><p class="why"><b>Kurang:</b> kata “memengaruhi” memancing AI menyimpulkan sebab-akibat.</p><button class="btn ghost" data-reveal=".step">Tampilkan versi baik</button></div>
+<div class="col step"><div class="prompt"><p class="plabel">Baik</p><p class="ptext">Hitung korelasi antara rata-rata rating dan total unit terjual per produk dari data terlampir.
+Laporkan nilai korelasi dan jumlah produk yang dipakai.
+Jelaskan artinya dalam bahasa awam, lalu jelaskan kenapa korelasi ini belum membuktikan sebab-akibat.</p></div><p class="why"><b>Lebih baik:</b> meminta ukuran, jumlah data (n), dan batas tafsir.</p></div>
+</div></div>
+<aside class="notes">Menit 8,5–12,5. Tiap tab: tampilkan versi buruk, tanya "apa yang kurang?", lalu klik untuk versi baik. Tombol panah otomatis berpindah tab.
+Tab 1: versi baik membatasi AI agar tidak langsung menghitung; kita mau paham struktur dulu.
+Tab 2: grafik yang jelas spesifikasinya memberi hasil konsisten dan bisa dicek lewat kodenya.
+Tab 3: dari data kita, korelasi rating dengan unit terjual sekitar −0,71, tapi hanya dari 9 produk. Tanpa Basreng Pedas Level 5, korelasinya tinggal sekitar −0,39. Satu produk mengubah cerita: ini jebakan sampel kecil.
+Jika waktu sempit: lewati tab 2; contohnya ada di handout.
+Transisi: "Selain lima komponen, ada empat teknik yang sering membantu."</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-seg="Dasar prompt engineering" data-title="Empat teknik inti">
+<div class="head"><p class="eyebrow">Teknik inti</p><h2>Empat teknik membuat jawaban AI lebih bisa diandalkan</h2></div>
+<div class="grid2">
+<div class="card"><h3>1 · Beri contoh (few-shot)</h3><p>Tunjukkan pola jawaban yang diinginkan.</p><div class="prompt"><p class="ptext">Kategorikan ulasan seperti contoh:
+"renyah, pedasnya pas" → Positif
+"terlalu asin" → Negatif
+Sekarang: "kemasan bocor tapi rasanya enak" →</p></div></div>
+<div class="card"><h3>2 · Minta langkah bertahap</h3><p>Hasil tiap langkah terlihat, jadi mudah dicek.</p><div class="prompt"><p class="ptext">Kerjakan bertahap: (1) cek tipe kolom, (2) cek nilai kosong, (3) baru hitung rata-rata. Tunjukkan hasil tiap langkah.</p></div></div>
+<div class="card"><h3>3 · Pecah tugas besar</h3><p>Satu prompt, satu tujuan. EDA lengkap = beberapa prompt berurutan.</p></div>
+<div class="card"><h3>4 · Iterasi</h3><p>Perbaiki berdasarkan hasil, jangan mulai dari nol.</p><div class="prompt"><p class="ptext">Judul grafiknya terlalu teknis. Ganti dengan kalimat kesimpulan untuk pemilik toko.</p></div></div>
+</div>
+<aside class="notes">Menit 12,5–14,5. Boleh dipercepat jika waktu molor.
+Few-shot: contoh lebih kuat daripada penjelasan panjang. Coba prompt kartu 1 langsung di Claude bila ada waktu.
+Bertahap: berguna untuk verifikasi, karena kesalahan terlihat di langkah mana.
+Pecah tugas: ini yang akan kita lakukan di Demo A.
+Iterasi: prompt pertama jarang sempurna; anggap percakapan dengan AI sebagai proses revisi.
+Untuk semester atas: kombinasikan few-shot dengan format JSON agar keluaran bisa diproses kode.
+Transisi: "Sekarang giliran Anda menulis prompt."</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide dark" data-seg="Dasar prompt engineering" data-title="Latihan: perbaiki prompt">
+<div class="head"><p class="eyebrow">Latihan · 2 menit · berpasangan</p><h2>Perbaiki prompt ini dalam 2 menit</h2></div>
+<div class="row" style="flex:1;min-height:0">
+<div class="col">
+<div class="prompt bad nocopy"><p class="plabel">Prompt buruk</p><p class="ptext big">Ringkas data penjualan ini.</p></div>
+<div style="display:flex;gap:12px;align-items:center"><button class="timer" data-sec="120">Mulai 2:00</button><span class="t26">Target: minimal 4 dari 5 komponen</span></div>
+<div class="prompt"><p class="plabel">Data Jan–Jun 2025 (CSV)</p><p class="ptext">bulan,transaksi,pendapatan_juta
+Jan,95,3.8
+Feb,100,4.3
+Mar,160,11.1
+Apr,115,5.7
+Mei,105,6.1
+Jun,115,6.6</p></div>
+</div>
+<div class="col">
+<textarea class="fix" placeholder="Ketik perbaikan prompt di sini…"></textarea>
+<button class="btn" data-reveal=".step">Lihat contoh jawaban</button>
+<div class="prompt step"><p class="plabel">Contoh jawaban</p><p class="ptext" style="font-size:21px" data-copy="Kamu adalah analis data untuk UMKM makanan ringan.\nBerikut data penjualan fiktif Toko Keripik Bu Sari, Januari–Juni 2025, dalam format CSV:\nbulan,transaksi,pendapatan_juta\nJan,95,3.8\nFeb,100,4.3\nMar,160,11.1\nApr,115,5.7\nMei,105,6.1\nJun,115,6.6\nHitung total dan rata-rata transaksi per bulan, lalu sebutkan bulan tertinggi dan terendah.\nSajikan satu tabel ringkas, lalu tiga temuan, masing-masing satu kalimat.\nJangan menebak penyebab naik-turunnya penjualan; tulis &quot;perlu data tambahan&quot; bila datanya tidak cukup.">Kamu adalah analis data untuk UMKM makanan ringan.
+Berikut data penjualan fiktif Toko Keripik Bu Sari, Januari–Juni 2025, dalam format CSV: [data di kiri]
+Hitung total dan rata-rata transaksi per bulan, lalu sebutkan bulan tertinggi dan terendah.
+Sajikan satu tabel ringkas, lalu tiga temuan, masing-masing satu kalimat.
+Jangan menebak penyebab naik-turunnya penjualan; tulis "perlu data tambahan" bila datanya tidak cukup.</p></div>
+</div>
+</div>
+<aside class="notes">Menit 14,5–17. Indikator tujuan 2.
+Mahasiswa bisa menyalin data dengan tombol Salin, atau bagikan lewat grup chat peserta.
+Klik timer 2 menit. Ketik satu usulan mahasiswa di kotak kanan (layar proyektor), lalu hitung komponennya bersama.
+Klik "Lihat contoh jawaban". Jawaban benar dari data: total 690 transaksi, rata-rata 115 per bulan, tertinggi Maret (160), terendah Januari (95), pendapatan Jan–Jun Rp37,6 juta.
+Kalau sempat, tempel contoh jawaban ke Claude dan tunjukkan hasilnya.
+Transisi: "Kita sudah pegang anatominya. Sekarang kita pakai untuk EDA dengan data lengkap."</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-seg="Prompt untuk analisis data" data-time="17–35" data-title="Dataset: Toko Keripik Bu Sari">
+<div class="head"><p class="eyebrow">Dataset benang merah · fiktif</p><h2>Kenalan dengan Toko Keripik Bu Sari: 1.500 transaksi, 10 kolom</h2></div>
+<table class="t" style="font-size:23px">
+<tr><th>Kolom</th><th>Contoh isi</th><th>Kolom</th><th>Contoh isi</th></tr>
+<tr><td><code>tanggal</code></td><td>2025-01-01</td><td><code>harga_satuan</code></td><td>17000</td></tr>
+<tr><td><code>kota</code></td><td>Bandung, Bekasi, Garut, …</td><td><code>jumlah</code></td><td>8</td></tr>
+<tr><td><code>kanal</code></td><td>Offline / Marketplace A / B</td><td><code>total</code></td><td>136000</td></tr>
+<tr><td><code>kategori_produk</code></td><td>Camilan Pedas</td><td><code>rating_pelanggan</code></td><td>1–5</td></tr>
+<tr><td><code>produk</code></td><td>Seblak Kering</td><td><code>metode_bayar</code></td><td>QRIS, Tunai, COD, …</td></tr>
+</table>
+<p class="lead">UMKM kuliner Jawa Barat, Januari–Desember 2025. Toko dan angkanya fiktif, dibuat khusus untuk latihan.</p>
+<p class="lv"><b>Istilah:</b> EDA (Exploratory Data Analysis) = eksplorasi awal untuk memahami isi, kualitas, dan pola data. <b>Outlier</b> = nilai yang jauh berbeda dari kebanyakan data.</p>
+<aside class="notes">Menit 17–18,5. Bisa dipersingkat jadi 30 detik.
+Dataset ini sintetis (dibuat dengan kode), jadi aman dipakai tanpa masalah privasi. Ada masalah kualitas data yang sengaja disisipkan; tantang mahasiswa menemukannya nanti.
+Jika ingin dibagikan, kirim file CSV lewat grup chat peserta.
+Pertanyaan: "Dari 10 kolom ini, kolom mana yang menurut Anda paling rawan salah?"
+Transisi: "Bagaimana memakai prompt untuk EDA? Ada lima langkah."</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-seg="Prompt untuk analisis data" data-title="Lima langkah EDA dengan prompt">
+<div class="head"><p class="eyebrow">Alur EDA berbasis prompt</p><h2>Lima langkah EDA, tiap langkah ada yang wajib dicek manusia</h2></div>
+<div class="tabs"><button class="tab on">1 · Struktur</button><button class="tab">2 · Kualitas</button><button class="tab">3 · Cleaning</button><button class="tab">4 · Statistik & pola</button><button class="tab">5 · Insight</button></div>
+<div class="pane on"><div class="prompt"><p class="plabel">Prompt siap pakai</p><p class="ptext">Sebutkan jumlah baris, jumlah kolom, dan tipe data tiap kolom dari file terlampir.
+Tandai kolom yang tipenya tampak keliru, misalnya tanggal yang terbaca sebagai teks.</p></div><div class="card"><p class="k">Yang harus Anda cek</p><p>Cocokkan dengan <code>df.shape</code> dan <code>df.dtypes</code>, atau buka file di spreadsheet.</p></div></div>
+<div class="pane"><div class="prompt"><p class="plabel">Prompt siap pakai</p><p class="ptext">Laporkan dalam satu tabel: nilai kosong per kolom, baris duplikat, outlier pada kolom angka, dan penulisan kategori yang tidak konsisten.
+Jangan ubah data dulu.</p></div><div class="card"><p class="k">Yang harus Anda cek</p><p>Ambil satu contoh baris bermasalah, lalu lihat langsung di data.</p></div></div>
+<div class="pane"><div class="prompt"><p class="plabel">Prompt siap pakai</p><p class="ptext">Usulkan langkah cleaning beserta alasannya.
+Setelah saya setujui, lakukan, lalu laporkan jumlah baris sebelum dan sesudah cleaning.</p></div><div class="card"><p class="k">Yang harus Anda cek</p><p>Berapa baris dibuang dan kenapa? Jangan biarkan nilai kosong diisi tanpa alasan.</p></div></div>
+<div class="pane"><div class="prompt"><p class="plabel">Prompt siap pakai</p><p class="ptext">Hitung total pendapatan per bulan dan per kanal, sajikan dalam tabel.
+Sertakan kode pandas yang kamu pakai.</p></div><div class="card"><p class="k">Yang harus Anda cek</p><p>Hitung ulang satu angka sendiri, misalnya pendapatan Maret dengan pivot table.</p></div></div>
+<div class="pane"><div class="prompt"><p class="plabel">Prompt siap pakai</p><p class="ptext">Rumuskan 3 insight untuk pemilik toko.
+Tandai mana FAKTA dari data dan mana DUGAAN, beserta angka pendukungnya.</p></div><div class="card"><p class="k">Yang harus Anda cek</p><p>Setiap angka bisa ditelusuri ke tabel langkah 4; dugaan tidak disajikan sebagai fakta.</p></div></div>
+<p class="lv"><b>Belum bisa Python?</b> Anda tetap bisa membaca hasil dan bertanya “angka ini dari mana?”.</p>
+<aside class="notes">Menit 18,5–21. Tombol panah berpindah tab; atau klik tab.
+Tekankan pola tiap langkah: satu prompt, satu tujuan, lalu satu hal yang dicek manusia.
+Untuk yang belum bisa Python: tugas Anda bukan menyalin kode, tapi bertanya dan mencocokkan.
+Untuk semester atas: minta AI menulis assert/tes kecil, misalnya memastikan total = harga_satuan × jumlah.
+Transisi: "Kenapa harus dicek? Karena ada empat jebakan yang sering terjadi."</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-seg="Prompt untuk analisis data" data-title="Empat jebakan umum">
+<div class="head"><p class="eyebrow">Jebakan umum</p><h2>Empat jebakan yang membuat analisis AI terlihat benar padahal salah</h2></div>
+<div class="grid2">
+<div class="card"><h3>Salah membaca tipe kolom</h3><p>Tanggal terbaca teks; “1.200” terbaca 1,2.</p><p><b>Cek:</b> minta AI menampilkan 5 baris pertama dan tipe datanya.</p></div>
+<div class="card"><h3>Mengarang angka</h3><p>Angka disebut tanpa benar-benar dihitung.</p><p><b>Cek:</b> minta kodenya, hitung ulang satu angka.</p></div>
+<div class="card"><h3>Korelasi dianggap sebab-akibat</h3><p>“Rating rendah tapi laris, berarti rating tidak penting.”</p><p><b>Cek:</b> tanya “data apa yang membuktikan sebabnya?”</p></div>
+<div class="card"><h3>Menyimpulkan dari sampel kecil</h3><p>Korelasi dari 9 produk berubah drastis karena satu produk.</p><p><b>Cek:</b> tanya “berapa banyak data di balik kesimpulan ini?”</p></div>
+</div>
+<aside class="notes">Menit 21–23.
+Contoh nyata dari data kita: korelasi rating vs unit terjual sekitar −0,71 dengan 9 produk; tanpa Basreng Pedas Level 5 menjadi sekitar −0,39.
+"Mengarang angka" sering disebut halusinasi. Cara melawannya bukan percaya atau tidak percaya, tetapi meminta jejak hitungan.
+Pertanyaan: "Pernah mengalami salah satu dari empat ini?"
+Transisi: "Mari lihat semua ini langsung di Claude."</aside>
+</section>
+
+<!-- 12 -->
+<section class="slide dark" data-seg="Prompt untuk analisis data" data-title="DEMO A: EDA dengan Claude">
+<div class="head"><p class="eyebrow">Demo live A · ±8 menit</p><h2>Dari “Analisis data ini” ke EDA terstruktur</h2></div>
+<div class="tabs"><button class="tab on">A1 · Asal</button><button class="tab">A2 · Struktur & kualitas</button><button class="tab">A3 · Cleaning & statistik</button><button class="tab">A4 · Insight & verifikasi</button></div>
+<div class="pane on"><div class="prompt bad"><p class="plabel">Sengaja kurang baik</p><p class="ptext big">Analisis data ini.</p></div><p class="why">Perhatikan: angka total berapa yang dilaporkan? Apakah masalah data disebut?</p></div>
+<div class="pane"><div class="prompt"><p class="plabel">Prompt A2</p><p class="ptext" style="font-size:21px">Kamu adalah analis data untuk sebuah UMKM kuliner di Jawa Barat (Toko Keripik Bu Sari).
+File terlampir berisi data penjualan tahun 2025.
+1. Jelaskan struktur data: jumlah baris, jumlah kolom, dan tipe data tiap kolom.
+2. Laporkan masalah kualitas data dalam satu tabel: nilai kosong, baris duplikat, outlier pada kolom jumlah, penulisan kota yang tidak konsisten, dan baris yang kolom total-nya tidak sama dengan harga_satuan × jumlah.
+3. Jangan ubah data dulu. Usulkan langkah cleaning beserta alasannya.
+Tampilkan kode Python yang kamu pakai, dan jelaskan tiap langkah dalam satu kalimat bahasa awam.</p></div><p class="why">Tantangan: tebak dulu, ada berapa masalah?</p></div>
+<div class="pane"><div class="prompt"><p class="plabel">Prompt A3</p><p class="ptext" style="font-size:21px">Lakukan cleaning sesuai usulanmu: hapus duplikat persis, buang baris dengan jumlah lebih dari 50, hitung ulang total = harga_satuan × jumlah, dan seragamkan penulisan kota.
+Biarkan rating yang kosong (jangan diisi).
+Lalu buat dua tabel:
+1. Total pendapatan dan jumlah transaksi per bulan.
+2. Total pendapatan per kanal penjualan.
+Tampilkan jumlah baris sebelum dan sesudah cleaning, serta total pendapatan sebelum dan sesudah cleaning.</p></div></div>
+<div class="pane"><div class="prompt"><p class="plabel">Prompt A4</p><p class="ptext" style="font-size:21px">Dari data yang sudah dibersihkan, rumuskan 3 insight untuk pemilik toko.
+Untuk tiap insight:
+- sebutkan angka pendukungnya,
+- tandai apakah itu FAKTA dari data atau DUGAAN yang perlu data tambahan,
+- sertakan satu baris kode pandas untuk mengecek angka tersebut.
+Jangan menyimpulkan sebab-akibat tanpa data pendukung.</p></div><p class="why">Giliran Anda: usulkan satu prompt lanjutan untuk menggali insight nomor 3.</p></div>
+<aside class="notes">Menit 23–31. Ikuti skrip-demo.md. Buka Claude di tab lain, lampirkan penjualan_umkm_demo.csv. Salin prompt dengan tombol Salin.
+Angka acuan: mentah 1.500 baris, Rp136,7 juta; bersih 1.485 baris, Rp81,8 juta. Masalah: 46 rating kosong, 10 duplikat, 5 outlier jumlah (250–1.200), Bandung ditulis 4 cara, 8 total salah hitung. Puncak Maret Rp11,1 juta.
+Indikator tujuan 3: di A4 minta 2–3 mahasiswa mengusulkan prompt lanjutan; ketik satu.
+Jika demo gagal atau lambat: pindah ke slide C1 (cadangan Demo A) di akhir deck (tombol End, lalu ←).
+Transisi: "AI tadi cukup rapi. Tapi bagaimana kalau jawabannya keliru? Kita latih mata Anda."</aside>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-seg="Prompt untuk analisis data" data-title="Aktivitas 2: temukan kesalahan AI">
+<div class="head"><p class="eyebrow">Aktivitas 2 · 3 menit · berpasangan</p><h2>Temukan kesalahan pada jawaban AI ini</h2></div>
+<div class="row">
+<div class="col" style="flex:1.6">
+<div class="prompt bad nocopy"><p class="plabel">Jawaban asisten AI (ringkasan Jan–Jun 2025)</p>
+<div class="claim"><p class="c">1. Total pendapatan Januari–Juni Rp37,6 juta.</p><p class="verdict ok step">✓ Benar. Cek: jumlahkan kolom pendapatan.</p></div>
+<div class="claim"><p class="c">2. Rata-rata transaksi per bulan adalah 125.</p><p class="verdict no step">✗ Salah: 690 ÷ 6 = 115. Cek: <code>df["transaksi"].mean()</code></p></div>
+<div class="claim"><p class="c">3. Transaksi tertinggi terjadi pada bulan April.</p><p class="verdict no step">✗ Salah: tertinggi Maret (160). Cek: urutkan kolom.</p></div>
+<div class="claim"><p class="c">4. Lonjakan Maret disebabkan promo gratis ongkir.</p><p class="verdict no step">? Tidak didukung data: tidak ada kolom promo. Perlakukan sebagai dugaan.</p></div>
+<div class="claim"><p class="c">5. Transaksi April turun sekitar 28% dibanding Maret.</p><p class="verdict ok step">✓ Benar: (115 − 160) ÷ 160 ≈ −28%.</p></div>
+</div>
+</div>
+<div class="col">
+<table class="t" style="font-size:23px"><tr><th>Bulan</th><th class="num">Transaksi</th><th class="num">Rp juta</th></tr>
+<tr><td>Jan</td><td class="num">95</td><td class="num">3,8</td></tr><tr><td>Feb</td><td class="num">100</td><td class="num">4,3</td></tr><tr><td>Mar</td><td class="num">160</td><td class="num">11,1</td></tr><tr><td>Apr</td><td class="num">115</td><td class="num">5,7</td></tr><tr><td>Mei</td><td class="num">105</td><td class="num">6,1</td></tr><tr><td>Jun</td><td class="num">115</td><td class="num">6,6</td></tr></table>
+<button class="timer" data-sec="180">Mulai 3:00</button>
+</div>
+</div>
+<aside class="notes">Menit 31–35. Indikator tujuan 4.
+Klik timer 3 menit. Pertanyaan: "Klaim mana yang salah atau tidak didukung data, dan bagaimana mengeceknya?" Bisa juga lewat polling angkat tangan per klaim.
+Setelah waktu habis, klik lima kali untuk membuka penilaian tiap klaim.
+Pesan kunci: klaim 4 paling berbahaya karena terdengar masuk akal. Data hanya menunjukkan kenaikan, bukan penyebabnya. Ramadan juga hanya dugaan, karena tidak ada kolom Ramadan.
+Klaim 1 dan 5 benar, tetapi tetap dicek: benar kali ini bukan jaminan benar berikutnya.
+Transisi: "Data sudah bersih dan terverifikasi. Sekarang kita sajikan untuk Bu Sari."</aside>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-seg="Prompt untuk dashboard" data-time="35–50" data-title="Dari pertanyaan bisnis ke KPI">
+<div class="head"><p class="eyebrow">Prompt untuk dashboard</p><h2>Dashboard dimulai dari pertanyaan, bukan dari grafik</h2></div>
+<div class="flow">
+<div class="card"><p class="k">1 · Pertanyaan Bu Sari</p><p style="font-size:27px;color:var(--ink)">“Kanal mana yang paling menguntungkan, dan kapan penjualan memuncak?”</p></div>
+<div class="arrow">→</div>
+<div class="card"><p class="k">2 · KPI</p><p>Pendapatan per kanal</p><p>Pendapatan per bulan</p><p>Pangsa Marketplace B</p></div>
+<div class="arrow">→</div>
+<div class="card"><p class="k">3 · Grafik</p><p>Batang per kanal</p><p>Garis tren bulanan</p><p>Garis pangsa per bulan</p></div>
+</div>
+<div class="prompt"><p class="plabel">Prompt penerjemah pertanyaan</p><p class="ptext">Pemilik Toko Keripik Bu Sari bertanya: "Kanal mana yang paling menguntungkan, dan kapan penjualan memuncak?"
+Sebelum membuat dashboard, usulkan maksimal 3 KPI dan jenis grafik yang tepat untuk menjawab pertanyaan itu.
+Jelaskan alasan tiap pilihan dalam satu kalimat. Jangan buat dashboard dulu.</p></div>
+<p class="lv"><b>Istilah:</b> KPI (Key Performance Indicator) = angka kunci untuk menilai kinerja.</p>
+<aside class="notes">Menit 35–36,5.
+Kesalahan umum mahasiswa: langsung minta "buatkan dashboard". Hasilnya ramai tapi tidak menjawab apa-apa.
+Urutannya: pertanyaan pengguna → KPI → grafik. Prompt di slide ini menahan AI agar tidak langsung membuat dashboard.
+Pertanyaan: "Kalau Anda Bu Sari, pertanyaan apa lagi yang ingin dijawab dashboard?"
+Transisi: "Setelah KPI, bagaimana memilih jenis grafik?"</aside>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-seg="Prompt untuk dashboard" data-title="Tujuan menentukan jenis grafik">
+<div class="head"><p class="eyebrow">Memilih grafik</p><h2>Pilih grafik berdasarkan tujuan, bukan selera</h2></div>
+<table class="t">
+<tr><th style="width:230px">Tujuan</th><th style="width:360px">Grafik yang tepat</th><th>Contoh pertanyaan Bu Sari</th></tr>
+<tr><td><b>Tren</b></td><td>Garis</td><td>Bagaimana pendapatan dari bulan ke bulan?</td></tr>
+<tr><td><b>Perbandingan</b></td><td>Batang</td><td>Kanal mana yang pendapatannya terbesar?</td></tr>
+<tr><td><b>Komposisi</b></td><td>Batang bertumpuk; pie hanya untuk 2–3 bagian</td><td>Berapa porsi tiap kategori produk?</td></tr>
+<tr><td><b>Distribusi</b></td><td>Histogram atau box plot</td><td>Berapa barang yang biasanya dibeli per transaksi?</td></tr>
+<tr><td><b>Hubungan</b></td><td>Scatter (diagram pencar)</td><td>Apakah produk berating tinggi lebih laris?</td></tr>
+</table>
+<aside class="notes">Menit 36,5–38.
+Aturan praktis, bukan hukum mutlak. Pie chart sulit dibaca jika bagiannya banyak, karena mata kita lemah membandingkan sudut.
+Contoh dari data: median jumlah barang per transaksi adalah 2 (setelah outlier dibuang); histogram akan memperlihatkannya.
+Transisi: "Mari uji dengan kuis cepat."</aside>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-seg="Prompt untuk dashboard" data-title="Kuis cepat">
+<div class="head"><p class="eyebrow">Kuis cepat · klik jawaban</p><h2>Grafik apa yang paling tepat?</h2></div>
+<div class="grid3">
+<div class="card quiz noadv"><p class="q">1. Bu Sari ingin melihat perubahan pendapatan dari Januari sampai Desember.</p>
+<button class="opt" data-fb="Pie tidak menunjukkan urutan waktu.">Pie</button>
+<button class="opt" data-ok="1" data-fb="Garis menunjukkan naik-turun dari waktu ke waktu.">Garis</button>
+<button class="opt" data-fb="Histogram untuk sebaran nilai, bukan urutan waktu.">Histogram</button>
+<button class="opt" data-fb="Scatter untuk hubungan dua variabel angka.">Scatter</button>
+<p class="fb"></p></div>
+<div class="card quiz noadv"><p class="q">2. Membandingkan total pendapatan tiga kanal penjualan.</p>
+<button class="opt" data-fb="Garis lebih cocok untuk data berurutan waktu.">Garis</button>
+<button class="opt" data-fb="Scatter butuh dua variabel angka.">Scatter</button>
+<button class="opt" data-ok="1" data-fb="Panjang batang mudah dibandingkan mata.">Batang</button>
+<button class="opt" data-fb="Histogram untuk sebaran, bukan perbandingan kategori.">Histogram</button>
+<p class="fb"></p></div>
+<div class="card quiz noadv"><p class="q">3. Melihat apakah rating produk berhubungan dengan unit terjual (9 produk).</p>
+<button class="opt" data-ok="1" data-fb="Scatter memperlihatkan hubungan, dan satu titik ekstrem langsung terlihat.">Scatter</button>
+<button class="opt" data-fb="Pie untuk komposisi satu variabel.">Pie</button>
+<button class="opt" data-fb="Batang bertumpuk untuk komposisi.">Batang bertumpuk</button>
+<button class="opt" data-fb="Garis menyiratkan urutan waktu.">Garis</button>
+<p class="fb"></p></div>
+</div>
+<aside class="notes">Menit 38–40.
+Bacakan soal, minta mahasiswa menjawab serentak (angkat jari 1–4 atau polling), lalu klik jawaban di layar.
+Soal 3: tekankan bahwa 9 titik itu sedikit, dan Basreng akan tampak sebagai titik yang menjauh dari yang lain.
+Transisi: "Grafik sudah tepat. Bagaimana menyusunnya jadi dashboard yang enak dibaca?"</aside>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-seg="Prompt untuk dashboard" data-title="Prinsip desain dan prompt iterasi">
+<div class="head"><p class="eyebrow">Desain dashboard</p><h2>Dashboard yang baik bisa dibaca dalam 5 detik</h2></div>
+<div class="row">
+<div class="col">
+<div class="card"><p class="k">Lima prinsip</p>
+<p>1. Satu pertanyaan utama per dashboard.</p>
+<p>2. Angka terpenting di kiri atas.</p>
+<p>3. Maksimal 2 warna utama + 1 aksen.</p>
+<p>4. Judul grafik berupa kalimat kesimpulan.</p>
+<p>5. Cukup 4–6 visual; sisanya ke halaman lain.</p></div>
+</div>
+<div class="col" style="flex:1.2">
+<div class="prompt"><p class="plabel">Iterasi 1 · warna</p><p class="ptext">Kurangi warna: pakai maksimal 2 warna utama dan 1 warna aksen untuk menyorot angka terpenting.</p></div>
+<div class="prompt"><p class="plabel">Iterasi 2 · filter</p><p class="ptext">Tambahkan filter kota dan kanal di bagian atas; semua grafik harus ikut berubah saat filter dipilih.</p></div>
+<div class="prompt"><p class="plabel">Iterasi 3 · judul</p><p class="ptext">Ganti judul tiap grafik dengan kalimat kesimpulan, misalnya "Penjualan memuncak di bulan Maret".</p></div>
+</div>
+</div>
+<aside class="notes">Menit 40–42.
+"5 detik" adalah aturan praktis: pengguna harus menangkap pesan utama sekilas, bukan angka statistik dari riset.
+Prinsip 4 paling berdampak: judul "Pendapatan per bulan" vs "Penjualan memuncak di Maret". Yang kedua langsung memberi pesan.
+Untuk semester atas: setelah iterasi, minta AI menyebutkan angka mana yang berubah agar mudah diverifikasi.
+Transisi: "Sekarang kita lihat semua ini di Demo B."</aside>
+</section>
+
+<!-- 18 -->
+<section class="slide dark" data-seg="Prompt untuk dashboard" data-title="DEMO B: dashboard untuk Bu Sari">
+<div class="head"><p class="eyebrow">Demo live B · ±7 menit</p><h2>Dashboard untuk Bu Sari, lalu satu putaran iterasi</h2></div>
+<div class="tabs"><button class="tab on">B1 · Pertanyaan → KPI</button><button class="tab">B2 · Dashboard awal</button><button class="tab">B3 · Iterasi desain</button></div>
+<div class="pane on"><div class="prompt"><p class="plabel">Prompt B1</p><p class="ptext">Pemilik Toko Keripik Bu Sari bertanya: "Kanal mana yang paling menguntungkan, dan kapan penjualan memuncak?"
+Sebelum membuat dashboard, usulkan maksimal 3 KPI dan jenis grafik yang tepat untuk menjawab pertanyaan itu.
+Jelaskan alasan tiap pilihan dalam satu kalimat. Jangan buat dashboard dulu.</p></div></div>
+<div class="pane"><div class="prompt"><p class="plabel">Prompt B2</p><p class="ptext">Dari data yang sudah dibersihkan, buat dashboard interaktif satu halaman untuk pemilik UMKM.
+Pertanyaan utama: kanal mana yang paling menguntungkan, dan kapan penjualan memuncak?
+Isi: 3 kartu KPI (total penjualan, jumlah transaksi, rata-rata rating), grafik tren bulanan, perbandingan per kanal, dan 5 produk terlaris. Tambahkan filter kota.</p></div><p class="why">Cek: apakah KPI sama dengan hasil Demo A (Rp81,8 juta; 1.485 transaksi)?</p></div>
+<div class="pane"><div class="prompt"><p class="plabel">Prompt B3</p><p class="ptext">Pemilik UMKM bukan orang teknis. Sederhanakan dashboard ini:
+- maksimal 2 warna utama,
+- judul tiap grafik berupa kalimat kesimpulan, bukan sekadar nama grafik,
+- tambahkan satu kotak "3 hal yang perlu diperhatikan bulan depan".</p></div><p class="why">Baca satu rekomendasi AI: fakta dari data, atau dugaan?</p></div>
+<aside class="notes">Menit 42–49. Ikuti skrip-demo.md. Gunakan percakapan Demo A (data sudah bersih).
+Angka acuan dashboard: total Rp81,8 juta; 1.485 transaksi; rating rata-rata 4,02; puncak Maret; kanal terbesar Offline (Rp37,0 juta); produk terlaris (unit) Basreng Pedas Level 5.
+Indikator tujuan 5: sebelum menjalankan B1, minta 2–3 mahasiswa mengusulkan 3–4 visual untuk Bu Sari dan alasannya; bandingkan dengan usulan Claude.
+Di B3, pilih satu dari "3 hal" lalu tanyakan ke mahasiswa: fakta atau dugaan?
+Jika demo gagal: pindah ke slide C2, mini-dashboard interaktif yang jalan tanpa internet.
+Transisi: "Dashboard tidak harus dibuat di Claude. Ini pilihan alat lain."</aside>
+</section>
+
+<!-- 19 -->
+<section class="slide" data-seg="Prompt untuk dashboard" data-title="Pilihan alat dashboard">
+<div class="head"><p class="eyebrow">Alat yang realistis</p><h2>Pilih alat sesuai kebutuhan: dari Claude sampai Power BI</h2></div>
+<table class="t">
+<tr><th style="width:300px">Alat</th><th>Kelebihan dalam satu baris</th></tr>
+<tr><td><b>Artifact HTML di Claude</b></td><td>Tercepat: cukup prompt, tanpa instalasi.</td></tr>
+<tr><td><b>Streamlit</b></td><td>Berbasis Python, bisa di-deploy, bagus untuk portofolio.</td></tr>
+<tr><td><b>Looker Studio</b></td><td>Gratis, terhubung ke Google Sheets, mudah dibagikan.</td></tr>
+<tr><td><b>Power BI</b></td><td>Banyak dipakai industri; Power BI Desktop gratis di Windows.</td></tr>
+</table>
+<p class="lead">Prinsip prompt-nya sama: pertanyaan → KPI → grafik → iterasi.</p>
+<aside class="notes">Menit 49–50. Boleh dilewati jika waktu habis.
+Saran: mulai dari artifact Claude untuk membuat prototipe, lalu pindah ke Streamlit untuk portofolio atau Power BI/Looker Studio jika tempat magang memakainya.
+Transisi: "Satu bagian penting sebelum menutup: etika dan verifikasi."</aside>
+</section>
+
+<!-- 20 -->
+<section class="slide" data-seg="Etika dan verifikasi" data-time="50–55" data-title="Etika pemakaian AI">
+<div class="head"><p class="eyebrow">Etika</p><h2>AI mempercepat analisis, tetapi tanggung jawab tetap di Anda</h2></div>
+<div class="grid2">
+<div class="card"><h3>Privasi data</h3><p>Jangan unggah data pribadi atau rahasia: NIK, nomor HP, nilai mahasiswa lain. Anonimkan dulu.</p></div>
+<div class="card"><h3>Halusinasi angka</h3><p>AI bisa menyebut angka dengan yakin tanpa menghitung. Minta jejak hitungan.</p></div>
+<div class="card"><h3>Integritas akademik</h3><p>Ikuti aturan mata kuliah. Jika memakai AI, nyatakan untuk apa dan bagaimana.</p></div>
+<div class="card"><h3>Kapan tidak memakai AI</h3><p>Data sensitif, keputusan berisiko tanpa verifikasi, atau saat tugas melatih kemampuan Anda sendiri.</p></div>
+</div>
+<aside class="notes">Menit 50–52,5.
+Privasi: dataset kita aman karena sintetis. Data nyata seperti data akademik mahasiswa atau data pelanggan tidak boleh diunggah sembarangan.
+Integritas: aturan penggunaan AI bisa berbeda antar mata kuliah; jika ragu, tanyakan ke dosen dan tuliskan pernyataan penggunaan AI di tugas.
+Pertanyaan: "Data apa di sekitar Anda yang TIDAK boleh diunggah ke AI?"
+Transisi: "Supaya praktis, ini lima pertanyaan yang bisa Anda pakai setiap kali."</aside>
+</section>
+
+<!-- 21 -->
+<section class="slide" data-seg="Etika dan verifikasi" data-title="Checklist verifikasi">
+<div class="head"><p class="eyebrow">Checklist verifikasi</p><h2>Lima pertanyaan sebelum Anda percaya hasil AI</h2></div>
+<div>
+<div class="check"><span class="box"></span><div><p><b>Dari mana angka ini?</b></p><p class="s">Bisa ditelusuri ke kolom dan baris data.</p></div></div>
+<div class="check"><span class="box"></span><div><p><b>Sudah saya hitung ulang minimal satu angka?</b></p><p class="s">Dengan kode, pivot table, atau kalkulator.</p></div></div>
+<div class="check"><span class="box"></span><div><p><b>Data sudah dibersihkan? Berapa baris dibuang?</b></p><p class="s">Duplikat, outlier, dan nilai kosong.</p></div></div>
+<div class="check"><span class="box"></span><div><p><b>Ini fakta dari data atau dugaan?</b></p><p class="s">Sebab-akibat butuh bukti tambahan.</p></div></div>
+<div class="check"><span class="box"></span><div><p><b>Aman dibagikan?</b></p><p class="s">Tidak ada data pribadi atau rahasia.</p></div></div>
+</div>
+<aside class="notes">Menit 52,5–55.
+Checklist ini juga ada di handout. Sarankan mahasiswa menempelnya di samping laptop.
+Hubungkan dengan Aktivitas 2: klaim 2 dan 3 gagal di butir 2, klaim 4 gagal di butir 4.
+Transisi: "Kita tutup dengan tiga hal yang perlu dibawa pulang."</aside>
+</section>
+
+<!-- 22 -->
+<section class="slide dark" data-seg="Penutup" data-time="55–60" data-title="Ringkasan">
+<div class="head"><p class="eyebrow">Ringkasan</p><h2>Tiga hal yang dibawa pulang</h2></div>
+<div style="flex:1;display:flex;align-items:center">
+<div class="big3">
+<div><p class="n">1</p><h3>Pak, Kasi Tau Film Baru</h3><p>Peran, konteks, tugas, format, batasan.</p></div>
+<div><p class="n">2</p><h3>Cek sebelum percaya</h3><p>Hitung ulang satu angka; pisahkan fakta dan dugaan.</p></div>
+<div><p class="n">3</p><h3>Mulai dari pertanyaan</h3><p>Pertanyaan → KPI → grafik → iterasi.</p></div>
+</div></div>
+<aside class="notes">Menit 55–56.
+Ulangi tiga poin dengan singkat. Kaitkan kembali dengan hook: Rp136,7 juta vs Rp81,8 juta.
+Transisi: "Sekarang waktunya tanya jawab."</aside>
+</section>
+
+<!-- 24 -->
+<section class="slide dark" data-seg="Penutup" data-title="Tanya jawab">
+<div class="head"><p class="eyebrow">Tanya jawab</p><h2>Pertanyaan pemantik</h2></div>
+<div class="col" style="gap:22px">
+<p class="t28">1. Kapan Anda <b>tidak</b> akan memakai AI untuk analisis data?</p>
+<p class="t28">2. Jika hasil AI dan hitungan Anda berbeda, mana yang Anda percaya, dan bagaimana memastikannya?</p>
+<p class="t28">3. Jika AI bisa menulis kode EDA, kemampuan apa yang makin penting bagi data scientist?</p>
+</div>
+<div style="flex:1"></div>
+<p class="lead">Dr. Andi Pujo Rahadi, M.Sc. · andi.pujo@itsb.ac.id<span id="matlink"></span></p>
+<aside class="notes">Menit 56–60.
+Gunakan pertanyaan pemantik bila belum ada yang bertanya. Tautan materi muncul otomatis di slide ini saat deck dibuka dari alamat web (misalnya setelah dideploy ke Vercel); saat dibuka sebagai file lokal, tautan tidak ditampilkan.
+Terima kasih. Tutup dengan mengingatkan handout.</aside>
+</section>
+
+<!-- C1 -->
+<section class="slide" data-seg="Cadangan" data-title="Cadangan Demo A">
+<div class="head"><p class="eyebrow">Cadangan Demo A</p><h2>Hasil EDA yang diharapkan dari data Bu Sari</h2></div>
+<div class="row">
+<div class="col"><table class="t" style="font-size:22px">
+<tr><th>Masalah kualitas data</th><th class="num">Jumlah</th></tr>
+<tr><td>Rating kosong</td><td class="num">46 baris (3,1%)</td></tr>
+<tr><td>Baris duplikat persis</td><td class="num">10</td></tr>
+<tr><td>Outlier jumlah (250–1.200)</td><td class="num">5</td></tr>
+<tr><td>Penulisan “Bandung” berbeda</td><td class="num">4 variasi</td></tr>
+<tr><td>Total ≠ harga × jumlah</td><td class="num">8</td></tr>
+</table></div>
+<div class="col"><table class="t" style="font-size:22px">
+<tr><th>Sebelum vs sesudah</th><th class="num">Mentah</th><th class="num">Bersih</th></tr>
+<tr><td>Jumlah baris</td><td class="num">1.500</td><td class="num">1.485</td></tr>
+<tr><td>Total pendapatan</td><td class="num">Rp136,7 jt</td><td class="num">Rp81,8 jt</td></tr>
+<tr><td>Bulan tertinggi</td><td class="num">–</td><td class="num">Maret, Rp11,1 jt</td></tr>
+<tr><td>Kanal terbesar</td><td class="num">–</td><td class="num">Offline, Rp37,0 jt</td></tr>
+</table>
+<div class="shot"><img src="cadangan-demo-a.png" alt="Screenshot hasil Demo A saat gladi" onerror="this.parentNode.remove()"></div></div>
+</div>
+<aside class="notes">Cadangan jika Demo A gagal. Semua angka dihitung dari penjualan_umkm_demo.csv (lihat kunci-dataset.md).
+Screenshot: simpan hasil gladi sebagai cadangan-demo-a.png di folder yang sama dengan file HTML ini; gambar akan muncul otomatis di slide ini.</aside>
+</section>
+
+<!-- C2 -->
+<section class="slide" data-seg="Cadangan" data-title="Cadangan Demo B: mini-dashboard">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px">
+<div class="head"><p class="eyebrow">Cadangan Demo B · data fiktif</p><h2 style="font-size:40px" id="dtitle">Penjualan memuncak di Maret; Offline kanal terbesar</h2></div>
+<label class="t26 noadv" style="white-space:nowrap">Kota: <select class="f" id="dsel"></select></label>
+</div>
+<div class="grid3 noadv">
+<div class="kpi"><p class="k">Total pendapatan 2025</p><p class="v" id="dk1"></p></div>
+<div class="kpi"><p class="k">Jumlah transaksi</p><p class="v" id="dk2"></p></div>
+<div class="kpi"><p class="k">Rata-rata rating</p><p class="v" id="dk3"></p></div>
+</div>
+<div class="row noadv" style="gap:24px">
+<div class="card" style="flex:1.45;padding:16px 20px"><p class="k">Pendapatan bulanan (Rp juta)</p><div id="dline"></div></div>
+<div class="col" style="gap:16px">
+<div class="card" style="padding:16px 20px"><p class="k">Pendapatan per kanal</p><div id="dbar"></div></div>
+<div class="card" style="padding:16px 20px"><p class="k">5 produk terlaris (unit)</p><div id="dtop"></div></div>
+</div>
+</div>
+<aside class="notes">Cadangan jika Demo B gagal. Dashboard ini jalan tanpa internet; datanya tertanam di file (data bersih, 1.485 transaksi).
+Arahkan kursor ke titik grafik untuk melihat angka bulanan. Ganti filter kota untuk menunjukkan interaktivitas.
+Ajak mahasiswa membaca: kapan puncak, kanal mana terbesar, produk apa terlaris tapi ratingnya rendah (Basreng, rating 3,04).</aside>
+</section>
+
+<div id="foot"><span>Seminar HIMASADA • ITSB • 17 Desember 2026</span><span id="num"></span></div>
+<div id="prog"></div>
+</div>
+<div id="tools">
+<button data-k="a" title="Agenda (A)">Agenda</button><button data-k="o" title="Ringkasan slide (O)">Overview</button><button data-k="s" title="Mode pembicara (S)">Pembicara</button><button data-k="f" title="Layar penuh (F)">Layar penuh</button>
+</div>
+<div class="overlay" id="overview"><div id="ovgrid"></div></div>
+<div class="overlay" id="agenda"><div id="agendaBox"><h2>Agenda</h2><div id="agendaList"></div></div></div>
+<div id="toast"></div>
+<script>
+const DASH={"Semua":{"pend":[3832000,4338000,11071000,5692000,6086000,6573000,5834000,6028000,6421000,8498000,8278000,9162000],"trx":[95,100,160,115,105,115,112,114,125,130,140,174],"kanal":{"Offline":36952000,"Marketplace A":25432000,"Marketplace B":19429000},"rating":4.02,"top":[["Basreng Pedas Level 5",913],["Keripik Singkong Balado",706],["Keripik Pisang Cokelat",561],["Seblak Kering",558],["Makaroni Pedas",468]]},"Bandung":{"pend":[888000,1452000,3491000,1598000,1638000,1849000,1526000,2002000,1496000,2777000,2603000,3738000],"trx":[25,31,52,30,31,36,29,33,32,44,37,63],"kanal":{"Offline":10299000,"Marketplace A":7772000,"Marketplace B":6987000},"rating":4.02,"top":[["Keripik Singkong Balado",280],["Basreng Pedas Level 5",277],["Seblak Kering",190],["Keripik Pisang Cokelat",152],["Makaroni Pedas",132]]},"Bekasi":{"pend":[940000,923000,1618000,434000,873000,1279000,512000,585000,1287000,1179000,1148000,1151000],"trx":[21,18,24,13,15,19,12,13,20,18,20,28],"kanal":{"Offline":5177000,"Marketplace A":4099000,"Marketplace B":2653000},"rating":3.97,"top":[["Basreng Pedas Level 5",127],["Seblak Kering",94],["Keripik Pisang Cokelat",94],["Keripik Singkong Balado",91],["Makaroni Pedas",79]]},"Bogor":{"pend":[361000,690000,1304000,1229000,790000,934000,1028000,989000,761000,1108000,1278000,866000],"trx":[10,15,17,19,14,16,20,16,20,19,23,18],"kanal":{"Offline":5741000,"Marketplace A":3108000,"Marketplace B":2489000},"rating":4.02,"top":[["Basreng Pedas Level 5",140],["Keripik Pisang Cokelat",94],["Makaroni Pedas",81],["Keripik Singkong Balado",79],["Seblak Kering",74]]},"Cimahi":{"pend":[278000,393000,1007000,603000,1004000,771000,838000,592000,602000,783000,821000,921000],"trx":[9,10,15,10,14,15,14,12,10,9,15,16],"kanal":{"Offline":3688000,"Marketplace A":2772000,"Marketplace B":2153000},"rating":4.12,"top":[["Basreng Pedas Level 5",94],["Keripik Singkong Balado",71],["Seblak Kering",51],["Keripik Pisang Cokelat",42],["Makaroni Pedas",39]]},"Depok":{"pend":[897000,482000,1147000,581000,537000,525000,916000,803000,704000,1088000,932000,1034000],"trx":[14,13,17,16,10,9,16,18,14,17,19,21],"kanal":{"Offline":4899000,"Marketplace A":3189000,"Marketplace B":1558000},"rating":3.97,"top":[["Basreng Pedas Level 5",117],["Keripik Singkong Balado",77],["Keripik Pisang Cokelat",68],["Seblak Kering",67],["Makaroni Pedas",51]]},"Garut":{"pend":[260000,258000,975000,548000,408000,485000,608000,448000,729000,474000,620000,815000],"trx":[10,9,13,17,11,7,11,10,14,11,13,18],"kanal":{"Offline":3604000,"Marketplace A":1599000,"Marketplace B":1425000},"rating":3.98,"top":[["Basreng Pedas Level 5",82],["Seblak Kering",55],["Keripik Singkong Balado",51],["Makaroni Pedas",38],["Keripik Pisang Cokelat",35]]},"Tasikmalaya":{"pend":[208000,140000,1529000,699000,836000,730000,406000,609000,842000,1089000,876000,637000],"trx":[6,4,22,10,10,13,10,12,15,12,13,10],"kanal":{"Offline":3544000,"Marketplace A":2893000,"Marketplace B":2164000},"rating":4.08,"top":[["Basreng Pedas Level 5",76],["Keripik Pisang Cokelat",76],["Keripik Singkong Balado",57],["Bandrek Sachet",49],["Makaroni Pedas",48]]}};
+(function(){
+const stage=document.getElementById('stage');
+const slides=[...stage.querySelectorAll('.slide')];
+let cur=0, sp=null;
+const T={start:null,acc:0,run:false};
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform='translate(-50%,-50%) scale('+s+')';}
+addEventListener('resize',fit);fit();
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',1400);}
+
+/* steps: tabs + .step reveals, built per slide */
+function setTab(s,i){const tabs=[...s.querySelectorAll('.tab')],panes=[...s.querySelectorAll('.pane')];tabs.forEach((t,j)=>t.classList.toggle('on',j===i));panes.forEach((p,j)=>p.classList.toggle('on',j===i));}
+function actions(s){
+  if(s._acts) return s._acts;
+  const acts=[];const panes=[...s.querySelectorAll('.pane')];
+  panes.forEach((p,i)=>{
+    if(i>0) acts.push({done:()=>p.classList.contains('on')||panes.slice(i+1).some(q=>q.classList.contains('on')),run:()=>setTab(s,i)});
+    p.querySelectorAll('.step').forEach(el=>acts.push({done:()=>el.classList.contains('on'),run:()=>el.classList.add('on')}));
+  });
+  s.querySelectorAll('.step').forEach(el=>{if(!el.closest('.pane'))acts.push({done:()=>el.classList.contains('on'),run:()=>el.classList.add('on')});});
+  s._acts=acts;return acts;
+}
+function resetSlide(s,showAll){
+  s.querySelectorAll('.step').forEach(el=>el.classList.toggle('on',!!showAll));
+  const n=s.querySelectorAll('.pane').length; if(n) setTab(s,showAll?n-1:0);
+}
+function show(i,dir){
+  if(i<0||i>=slides.length)return;
+  slides[cur].classList.remove('active');cur=i;const s=slides[cur];
+  resetSlide(s,dir<0);s.classList.add('active');
+  stage.classList.toggle('isdark',s.classList.contains('dark'));
+  document.getElementById('num').textContent=(cur+1)+' / '+slides.length;
+  document.getElementById('prog').style.width=((cur+1)/slides.length*100)+'%';
+  if(location.hash!=='#'+(cur+1))history.replaceState(null,'','#'+(cur+1));
+  updateSpeaker();
+}
+function next(){const a=actions(slides[cur]).find(x=>!x.done());if(a){a.run();updateSpeaker();}else show(cur+1,1);}
+function prev(){show(cur-1,-1);}
+
+/* overview */
+function buildOverview(){
+  const g=document.getElementById('ovgrid');g.innerHTML='';
+  slides.forEach((s,i)=>{const th=document.createElement('div');th.className='thumb'+(i===cur?' cur':'');
+    const inner=document.createElement('div');inner.className='inner';const c=s.cloneNode(true);c.classList.add('active');inner.appendChild(c);
+    th.innerHTML='<span class="lbl">'+(i+1)+'</span>';th.appendChild(inner);g.appendChild(th);
+    th.onclick=()=>{toggle('overview',false);show(i,1);};
+  });
+  requestAnimationFrame(()=>g.querySelectorAll('.thumb').forEach(th=>{th.querySelector('.inner').style.transform='scale('+(th.clientWidth/1600)+')';}));
+}
+function toggle(id,force){const o=document.getElementById(id);const on=force===undefined?!o.classList.contains('on'):force;o.classList.toggle('on',on);if(on&&id==='overview')buildOverview();}
+/* agenda */
+(function(){const L=document.getElementById('agendaList');const seen={};
+  slides.forEach((s,i)=>{const g=s.dataset.seg;if(g&&!seen[g]){seen[g]=1;const b=document.createElement('button');b.innerHTML='<span>'+(s.dataset.time||'')+'</span>'+g;b.onclick=()=>{toggle('agenda',false);show(i,1);};L.appendChild(b);}});
+})();
+window.goSeg=function(g){const i=slides.findIndex(s=>s.dataset.seg===g);if(i>=0)show(i,1);};
+
+/* fullscreen */
+function fs(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen();}
+
+/* timer */
+function elapsed(){return T.acc+(T.run?Date.now()-T.start:0);}
+function mmss(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return m+':'+String(s).padStart(2,'0');}
+const deck={
+  go:d=>d>0?next():prev(), key:k=>handleKey(k),
+  timerToggle:()=>{if(T.run){T.acc+=Date.now()-T.start;T.run=false;}else{T.start=Date.now();T.run=true;}},
+  timerReset:()=>{T.acc=0;T.run=false;},
+  timerText:()=>{const e=elapsed(),r=60*60000-e;return {e:mmss(e),r:(r<0?'lewat ':'sisa ')+mmss(Math.abs(r)),warn:r<5*60000,run:T.run};}
+};
+window.deck=deck;
+
+/* speaker window */
+function openSpeaker(){
+  sp=window.open('','speakerNotes','width=1200,height=760');
+  if(!sp){toast('Pop-up diblokir. Izinkan pop-up untuk file ini.');return;}
+  sp.document.open();
+  sp.document.write('<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Mode Pembicara</title>'+document.getElementById('deck-style').outerHTML+
+  '<style>body{overflow:auto;background:#0B1324;color:#F7F6F1;font-family:var(--sans);margin:0;padding:18px}#g{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}#nt{font-size:24px;line-height:1.5;background:#1C2B4A;border-radius:12px;padding:18px 22px;white-space:pre-wrap;max-height:560px;overflow:auto}.bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.bar button{font:700 16px var(--sans);background:#1C2B4A;color:#fff;border:1px solid #3A4A6B;border-radius:8px;padding:8px 14px;cursor:pointer}#tm{font:800 34px var(--sans);font-variant-numeric:tabular-nums}#rm{font:700 22px var(--sans)}#rm.warn{color:#E8A33D}#ti{font-size:22px;font-weight:700}#pv{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#F7F6F1}#pv .inner{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}#pv .slide{display:flex}#pv .step{opacity:1;transform:none}.lbl2{font:700 15px var(--sans);color:#C9D3E3;margin:4px 0 6px}</style></head><body>'+
+  '<div class="bar"><button onclick="opener.deck.go(-1)">◀ Sebelumnya</button><button onclick="opener.deck.go(1)">Berikutnya ▶</button><span id="ti"></span><span style="flex:1"></span><span id="tm">0:00</span><span id="rm">sisa 60:00</span><button id="tb" onclick="opener.deck.timerToggle()">Mulai timer</button><button onclick="opener.deck.timerReset()">Reset</button></div>'+
+  '<div id="g"><div><div class="lbl2">CATATAN PEMBICARA</div><div id="nt"></div></div><div><div class="lbl2">SLIDE BERIKUTNYA</div><div id="pv"></div></div></div>'+
+  '<script>document.onkeydown=function(e){if(opener&&opener.deck){opener.deck.key(e.key);e.preventDefault();}};setInterval(function(){if(!opener||!opener.deck)return;var t=opener.deck.timerText();document.getElementById("tm").textContent=t.e;var r=document.getElementById("rm");r.textContent=t.r+(t.warn?" (kurang dari 5 menit)":"");r.className=t.warn?"warn":"";document.getElementById("tb").textContent=t.run?"Jeda timer":"Mulai timer";},500);<\/script></body></html>');
+  sp.document.close();updateSpeaker();
+}
+function updateSpeaker(){
+  if(!sp||sp.closed)return;const d=sp.document;const s=slides[cur];
+  const ti=d.getElementById('ti');if(!ti)return;
+  ti.textContent='Slide '+(cur+1)+'/'+slides.length+' · '+(s.dataset.title||'');
+  const n=s.querySelector('.notes');d.getElementById('nt').textContent=n?n.textContent.trim().replace(/\n\s+/g,'\n'):'';
+  const pv=d.getElementById('pv');pv.innerHTML='';
+  const nx=slides[cur+1];
+  if(nx){const inner=d.createElement('div');inner.className='inner';const c=nx.cloneNode(true);c.classList.add('active');inner.appendChild(c);pv.appendChild(inner);inner.style.transform='scale('+(pv.clientWidth/1600)+')';}
+  else pv.innerHTML='<p style="color:#14213D;padding:20px;font-size:22px">Akhir presentasi</p>';
+}
+
+/* keys & clicks */
+function handleKey(k){
+  if(['ArrowRight','PageDown',' ','Spacebar','Enter'].includes(k))next();
+  else if(['ArrowLeft','PageUp','Backspace'].includes(k))prev();
+  else if(k==='Home')show(0,1);else if(k==='End')show(slides.length-1,1);
+  else if(k==='o'||k==='O')toggle('overview');
+  else if(k==='a'||k==='A')toggle('agenda');
+  else if(k==='f'||k==='F')fs();
+  else if(k==='s'||k==='S')openSpeaker();
+  else if(k==='Escape'){toggle('overview',false);toggle('agenda',false);}
+  else if(k==='t'||k==='T')deck.timerToggle();
+  else return false;return true;
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('textarea,input,select'))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(handleKey(e.key))e.preventDefault();
+});
+stage.addEventListener('click',e=>{
+  if(e.target.closest('button,a,textarea,input,select,label,.prompt,table,.noadv'))return;
+  next();
+});
+document.querySelectorAll('#tools button').forEach(b=>b.onclick=()=>handleKey(b.dataset.k));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on');}));
+
+/* tabs, reveal buttons, copy, timers, quiz */
+stage.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{const s=t.closest('.slide');setTab(s,[...s.querySelectorAll('.tab')].indexOf(t));}));
+stage.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const sc=b.closest('.pane')||b.closest('.slide');sc.querySelectorAll(b.dataset.reveal).forEach(el=>el.classList.add('on'));}));
+function copyText(txt,btn){
+  const done=()=>{btn.textContent='Tersalin ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent='Salin';btn.classList.remove('ok');},1500);};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done,()=>fallback());}else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){toast('Gagal menyalin; blok teks lalu Ctrl+C');}ta.remove();}
+}
+stage.querySelectorAll('.prompt').forEach(p=>{if(p.classList.contains('nocopy'))return;const b=document.createElement('button');b.className='copy';b.textContent='Salin';b.onclick=e=>{e.stopPropagation();const pt=p.querySelector('.ptext');copyText(pt.dataset.copy?pt.dataset.copy.replace(/\\n/g,'\n'):pt.innerText,b);};p.appendChild(b);});
+stage.querySelectorAll('.timer').forEach(b=>{const total=+b.dataset.sec;const label=b.textContent;b.onclick=()=>{
+  if(b._h){clearInterval(b._h);b._h=null;b.textContent=label;return;}
+  let left=total;b.textContent='⏱ '+mmss(left*1000);
+  b._h=setInterval(()=>{left--;if(left<=0){clearInterval(b._h);b._h=null;b.textContent='Waktu habis';}else b.textContent='⏱ '+mmss(left*1000);},1000);};});
+stage.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','no'));
+  const ok=o.dataset.ok==='1';o.classList.add(ok?'ok':'no');fb.innerHTML=(ok?'<b>Benar.</b> ':'<b>Belum tepat.</b> ')+o.dataset.fb;});});
+
+/* mini dashboard */
+const jt=x=>'Rp'+(x/1e6).toFixed(1).replace('.',',')+' jt';
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function drawDash(k){
+  const d=DASH[k];if(!d)return;
+  const tot=d.pend.reduce((a,b)=>a+b,0),trx=d.trx.reduce((a,b)=>a+b,0);
+  document.getElementById('dk1').textContent=jt(tot);
+  {const pm=d.pend.indexOf(Math.max(...d.pend));const kb=Object.entries(d.kanal).sort((a,b)=>b[1]-a[1])[0][0];document.getElementById('dtitle').textContent='Penjualan '+(k==='Semua'?'':k+' ')+'memuncak di '+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][pm]+'; '+kb+' kanal terbesar';}
+  document.getElementById('dk2').textContent=trx.toLocaleString('id-ID');
+  document.getElementById('dk3').textContent=String(d.rating).replace('.',',')+' / 5';
+  // line
+  const W=900,H=390,L=60,R=20,Tp=34,B=40;const mx=Math.max(...d.pend);const top=Math.ceil(mx/2e6)*2e6||2e6;
+  const x=i=>L+i*(W-L-R)/11,y=v=>Tp+(H-Tp-B)*(1-v/top);/*Tp*/
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Tren pendapatan bulanan '+k+'">';
+  for(let g=0;g<=top;g+=top/4){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="#E4E1D8" stroke-width="1"/><text x="'+(L-10)+'" y="'+(y(g)+6)+'" text-anchor="end" font-size="17" fill="#4A5568">'+(g/1e6).toFixed(g/1e6%1?1:0).replace('.',',')+'</text>';}
+  
+  BLN.forEach((b,i)=>s+='<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle" font-size="17" fill="#4A5568">'+b+'</text>');
+  s+='<polyline fill="none" stroke="#0F766E" stroke-width="3" stroke-linejoin="round" points="'+d.pend.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+  const im=d.pend.indexOf(mx);
+  d.pend.forEach((v,i)=>s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===im?8:5)+'" fill="#0F766E" stroke="#FFFEFB" stroke-width="2"><title>'+BLN[i]+': '+jt(v)+', '+d.trx[i]+' transaksi</title></circle><circle cx="'+x(i)+'" cy="'+y(v)+'" r="18" fill="transparent"><title>'+BLN[i]+': '+jt(v)+', '+d.trx[i]+' transaksi</title></circle>');
+  s+='<text x="'+x(im)+'" y="'+(y(mx)-16)+'" text-anchor="'+(im>9?'end':'middle')+'" font-size="18" font-weight="700" fill="#14213D">Puncak '+BLN[im]+': '+jt(mx)+'</text></svg>';
+  document.getElementById('dline').innerHTML=s;
+  // channel bars
+  const ch=Object.entries(d.kanal).sort((a,b)=>b[1]-a[1]);const cm=ch[0][1];
+  document.getElementById('dbar').innerHTML=ch.map(([n,v])=>'<div style="display:grid;grid-template-columns:190px 1fr 120px;align-items:center;gap:10px;margin:8px 0" title="'+n+': '+jt(v)+'"><span style="font-size:21px">'+n+'</span><span style="height:26px;background:#0F766E;border-radius:0 4px 4px 0;width:'+(v/cm*100)+'%"></span><span style="font-size:21px;font-weight:700;text-align:right">'+jt(v)+'</span></div>').join('');
+  const tm=d.top[0][1];
+  document.getElementById('dtop').innerHTML=d.top.map(([n,v])=>'<div style="display:grid;grid-template-columns:250px 1fr 70px;align-items:center;gap:10px;margin:6px 0" title="'+n+': '+v+' unit"><span style="font-size:20px">'+n+'</span><span style="height:18px;background:#14213D;border-radius:0 4px 4px 0;width:'+(v/tm*100)+'%"></span><span style="font-size:20px;font-weight:700;text-align:right">'+v+'</span></div>').join('');
+}
+const sel=document.getElementById('dsel');
+if(sel){Object.keys(DASH).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k==='Semua'?'Semua kota':k;sel.appendChild(o);});sel.onchange=()=>drawDash(sel.value);drawDash('Semua');}
+
+{const m=document.getElementById('matlink');if(m&&/^https?:$/.test(location.protocol)){const u=location.origin+location.pathname.replace(/index\.html$/,'');m.textContent=' · Materi: '+u.replace(/^https?:\/\//,'').replace(/\/$/,'');}}
+const h=parseInt(location.hash.slice(1));
+slides[0].classList.add('active');show(isNaN(h)?0:Math.min(h-1,slides.length-1),1);
+})();
+</script>
+</body>
+</html>
