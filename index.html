@@ -115,6 +115,39 @@ textarea.fix{width:100%;flex:1;min-height:160px;font:23px/1.45 var(--mono);paddi
 .kpi .k{font-size:20px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
 select.f{font:600 22px var(--sans);padding:6px 12px;border-radius:8px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
 .shot img{max-width:100%;max-height:300px;border-radius:10px;border:2px solid var(--line)}
+/* gambar */
+.pic{display:block;flex:none;object-fit:cover;border-radius:16px}
+/* timeline sejarah AI */
+.tl{display:grid;grid-template-columns:repeat(7,1fr);row-gap:40px;margin-top:28px}
+.tl-item{display:flex;flex-direction:column;gap:10px;padding-right:24px}
+.tl-year{font-size:38px;font-weight:800;line-height:46px;color:var(--teal);white-space:nowrap}
+.tl-track{position:relative;height:24px}
+.tl-line{position:absolute;left:0;top:10px;width:calc(100% + 24px);height:4px;background:var(--line)}
+.tl-dot{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--navy)}
+.tl-name{font-size:25px;font-weight:700;line-height:1.25}
+.tl-desc{font-size:22px;line-height:1.35;color:var(--soft)}
+.tl-item.now .tl-year{color:#C2410C}
+.tl-item.now .tl-dot,.tl-item.now .tl-line{background:var(--amber)}
+.tl-item.winter .tl-year{color:#64748B;font-size:29px}
+.tl-item.winter .tl-dot{background:var(--bg);border:4px solid #64748B}
+.tl-item.winter .tl-line{background:#94A3B8}
+.tl-item.winter .tl-name{color:#475569}
+.tl-phase{font-size:21px;font-weight:700;margin-right:24px;padding:10px 18px;border-radius:10px;background:#E9E6DC;color:var(--ink)}
+.tl-phase.mid{background:var(--teal-soft);color:#0F5C55}
+.tl-phase.hot{background:var(--amber);color:var(--navy)}
+.span2{grid-column:span 2}.span3{grid-column:span 3}
+.takeaway{font-size:30px;line-height:1.4;border-left:10px solid var(--amber);padding-left:24px;margin-top:auto}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.panel{border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.panel .pic{width:100%;height:230px;border-radius:0}
+.panel .pb{padding:20px 28px 24px;display:flex;flex-direction:column;gap:10px}
+.panel.cold{background:#E6EBF1;border-top:8px solid #64748B}
+.panel.warm{background:#FBEBD3;border-top:8px solid var(--amber)}
+.ptag{font-size:20px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#475569}
+.panel.warm .ptag{color:var(--amber-ink)}
+.panel h3{margin:0;font-size:34px;line-height:1.15;color:var(--navy)}
+.panel ul{margin:0;padding-left:30px;display:flex;flex-direction:column;gap:6px}
+.panel li{font-size:25px;line-height:1.35}
 /* chrome */
 #foot{position:absolute;left:96px;right:96px;bottom:34px;display:flex;justify-content:space-between;font-size:19px;color:var(--soft);pointer-events:none;z-index:5}
 #stage.isdark #foot{color:var(--on-dark-soft)}
@@ -142,7 +175,7 @@ select.f{font:600 22px var(--sans);padding:6px 12px;border-radius:8px;border:2px
 <body>
 <div id="stage">
 <!-- 1 -->
-<section class="slide dark" data-seg="Pembuka" data-time="0–5" data-title="Judul">
+<section class="slide dark" data-seg="Pembuka" data-time="0–6" data-title="Judul">
 <div style="flex:1"></div>
 <p class="eyebrow">Seminar HIMASADA · Sains Data ITSB</p>
 <h1 style="max-width:1300px">Prompt Engineering untuk Analisis Data dan Dashboard Visualisasi</h1>
@@ -153,6 +186,55 @@ select.f{font:600 22px var(--sans);padding:6px 12px;border-radius:8px;border:2px
 Selamat pagi/siang. Hari ini kita belajar cara "berbicara" dengan AI supaya membantu analisis data dan membuat dashboard, tanpa membuat kita malas berpikir.
 Sebelum mulai, buka mode pembicara dengan tombol S dan mulai timer (tombol T atau di jendela pembicara).
 Transisi: "Saya mulai dengan satu eksperimen kecil."</aside>
+</section>
+
+<!-- 1a: sejarah AI -->
+<section class="slide" data-seg="Pembuka" data-title="Sejarah AI: timeline" lang="en">
+<div class="head"><p class="eyebrow">Context · 70 years of AI</p><h2>From hand-written rules to AI that acts</h2></div>
+<div class="tl">
+<div class="tl-item"><p class="tl-year">1956</p><div class="tl-track"><div class="tl-line"></div><div class="tl-dot"></div></div><p class="tl-name">The term “AI” is born</p><p class="tl-desc">Dartmouth workshop launches the field.</p></div>
+<div class="tl-item winter"><p class="tl-year">≈1974–93</p><div class="tl-track"><div class="tl-line"></div><div class="tl-dot"></div></div><p class="tl-name">Two AI winters</p><p class="tl-desc">≈1974–80 and ≈1987–93: hype and funding collapse.</p></div>
+<div class="tl-item"><p class="tl-year">1997</p><div class="tl-track"><div class="tl-line"></div><div class="tl-dot"></div></div><p class="tl-name">Deep Blue wins at chess</p><p class="tl-desc">IBM beats champion Garry Kasparov.</p></div>
+<div class="tl-item"><p class="tl-year">2012</p><div class="tl-track"><div class="tl-line"></div><div class="tl-dot"></div></div><p class="tl-name">Deep learning takes off</p><p class="tl-desc">AlexNet, trained on GPUs, wins ImageNet.</p></div>
+<div class="tl-item"><p class="tl-year">2017</p><div class="tl-track"><div class="tl-line"></div><div class="tl-dot"></div></div><p class="tl-name">The Transformer</p><p class="tl-desc">“Attention Is All You Need”, basis of LLMs.</p></div>
+<div class="tl-item now"><p class="tl-year">2022</p><div class="tl-track"><div class="tl-line"></div><div class="tl-dot"></div></div><p class="tl-name">Generative AI goes public</p><p class="tl-desc">ChatGPT: AI writes, summarizes, codes.</p></div>
+<div class="tl-item now"><p class="tl-year">2024–now</p><div class="tl-track"><div class="tl-line"></div><div class="tl-dot"></div></div><p class="tl-name">Agentic AI</p><p class="tl-desc">AI plans, uses tools, finishes tasks.</p></div>
+<p class="tl-phase span3">Rules era: humans write the logic</p>
+<p class="tl-phase mid span2">Learning-from-data era</p>
+<p class="tl-phase hot span2">Generative and agentic era</p>
+</div>
+<p class="takeaway">Language is now the interface: <b>your prompt shapes what AI delivers.</b></p>
+<aside class="notes">Menit 0,5–1,5.
+Lapisan intuisi: dulu manusia menulis aturannya satu per satu (era aturan), lalu mesin belajar pola dari data, dan sekarang mesin bisa menghasilkan teks, kode, grafik, bahkan menjalankan tugas bertahap (era generatif dan agentik).
+AI sempat dua kali "membeku" (AI winter); rentang tahunnya perkiraan yang umum dipakai, bukan tanggal resmi. Penyebab dan peran hardware ada di slide berikutnya.
+Untuk mahasiswa senior: Turing menulis "Computing Machinery and Intelligence" (1950). Deep Blue (1997) masih mengandalkan pencarian dan fungsi evaluasi buatan manusia, belum deep learning. AlexNet (2012) dilatih dengan dua GPU. Transformer (2017, tim Google) memakai mekanisme attention dan menjadi dasar LLM (Large Language Model) seperti GPT, Claude, dan Gemini. ChatGPT dirilis 30 November 2022. Agentic AI: AI yang merencanakan, memanggil tools (menjalankan Python, membaca file), memeriksa hasil, dan lanjut sampai tugas selesai.
+Transisi: "Kenapa AI sempat macet puluhan tahun, lalu tiba-tiba melesat?"</aside>
+</section>
+
+<!-- 1b: AI winter dan hardware -->
+<section class="slide" data-seg="Pembuka" data-title="AI winter dan peran hardware" lang="en">
+<div class="head"><p class="eyebrow">Context · Why progress stalled, then surged</p><h2>Good ideas waited decades for hardware</h2></div>
+<div class="duo">
+<div class="panel cold">
+<img class="pic" src="asset/ai-winter-web.jpg" alt="Ilustrasi ruang komputer mainframe tahun 1970-an yang tertutup salju dan es">
+<div class="pb"><p class="ptag">AI winters · ≈1974–80, ≈1987–93</p><h3>Why AI froze</h3>
+<ul><li><b>Overpromising:</b> hype far outran real results.</li><li><b>Too little compute</b> and too little digital data.</li><li><b>Funding cuts:</b> governments and companies pulled support.</li></ul></div>
+</div>
+<div class="panel warm">
+<img class="pic" src="asset/super-computer-web.jpg" alt="Ilustrasi lorong data center dengan rak server GPU yang menyala oranye">
+<div class="pb"><p class="ptag">Hardware and data</p><h3>What unlocked the leap</h3>
+<ul><li><b>2012:</b> two gaming GPUs trained AlexNet.</li><li><b>2016:</b> Google TPU, a chip built for AI.</li><li><b>Today:</b> thousands of GPUs train one LLM.</li></ul></div>
+</div>
+</div>
+<p class="takeaway">Neural networks date to the 1950s; <b>compute and data made them work.</b></p>
+<aside class="notes">Menit 1,5–2,5.
+Rentang AI winter adalah perkiraan; sumber berbeda bisa menyebut tahun yang sedikit berbeda.
+AI winter pertama (sekitar 1974–1980): janji besar era 1960-an (misalnya terjemahan mesin otomatis) tidak terwujud. Di Inggris, Lighthill Report (1973) menilai riset AI gagal memenuhi janjinya sehingga dana dipangkas; di AS, DARPA juga mengurangi dana. Perceptron (1958) terbukti terbatas, dan komputer saat itu terlalu lambat untuk jaringan yang lebih besar.
+AI winter kedua (sekitar 1987–1993): pasar mesin Lisp (komputer khusus AI) runtuh karena kalah oleh PC dan workstation yang lebih murah; sistem pakar (expert systems) mahal dirawat dan rapuh menghadapi kasus di luar aturannya.
+Peran hardware: backpropagation sudah dipopulerkan tahun 1986, tetapi baru berjaya setelah GPU membuat pelatihan jaringan besar cepat dan murah. GPU awalnya untuk game; komputasi paralelnya cocok untuk operasi matriks. CUDA dari NVIDIA (2007) membuka GPU untuk komputasi umum. AlexNet (2012) dilatih dengan dua GPU NVIDIA GTX 580. Google mengumumkan TPU pada 2016. Ledakan data dari internet dan smartphone (misalnya ImageNet) menjadi bahan bakarnya.
+Pertanyaan pemantik: "Apakah kita sedang di puncak hype lagi? Apa yang bisa memicu AI winter ketiga?"
+Gambar ilustrasi dibuat dengan AI (Canva).
+Transisi: "Sekarang AI sudah sangat mampu. Pertanyaannya: bagaimana kita memberi instruksi yang tepat?"</aside>
 </section>
 
 <!-- 2 -->
@@ -169,7 +251,7 @@ Transisi: "Saya mulai dengan satu eksperimen kecil."</aside>
 </div>
 </div>
 <p class="chip step" style="align-self:flex-start">Angkat tangan: siapa pernah memakai angka dari AI tanpa mengeceknya?</p>
-<aside class="notes">Menit 0,5–3.
+<aside class="notes">Menit 2,5–4,5.
 Ini data penjualan satu UMKM fiktif, Toko Keripik Bu Sari, 1.500 transaksi sepanjang 2025. Kita akan memakainya dari awal sampai dashboard.
 Kalau kolom total dijumlahkan apa adanya, hasilnya Rp136,7 juta. Klik: setelah duplikat, outlier, dan salah hitung dibersihkan, angkanya Rp81,8 juta. Angka mentah 67% lebih besar.
 Pesannya: AI bisa saja memberi angka pertama itu kalau prompt kita asal. Bukan karena AI bodoh, tetapi karena kita tidak memberi konteks dan batasan. (Catatan: hasil AI bisa berbeda tiap dijalankan; yang pasti adalah angka di slide ini, sudah dihitung dari data.)
@@ -193,21 +275,26 @@ Transisi: "Setelah sesi ini, saya ingin Anda bisa melakukan lima hal."</aside>
 <button class="tag" onclick="goSeg('Prompt untuk dashboard')">Dashboard</button>
 <button class="tag" onclick="goSeg('Etika dan verifikasi')">Etika</button>
 <button class="tag" onclick="goSeg('Penutup')">Penutup</button></div>
-<aside class="notes">Menit 3–5.
+<aside class="notes">Menit 4,5–6.
 Bacakan cepat lima tujuan. EDA = Exploratory Data Analysis, yaitu eksplorasi awal data sebelum analisis lanjut.
 Tujuan 4 adalah inti hari ini: AI boleh membantu, tapi kita yang bertanggung jawab atas angkanya.
-Indikator di akhir sesi: (1) menandai ≥3 komponen hilang dalam 1 menit; (2) memperbaiki prompt jadi ≥4 komponen dalam 2 menit; (3) mengusulkan prompt lanjutan saat Demo A; (4) menemukan ≥1 kesalahan jawaban AI dan cara mengeceknya; (5) saat Demo B, sebelum B1 dijalankan, 2–3 mahasiswa mengusulkan 3–4 visual untuk Bu Sari beserta alasan pemilihan grafiknya.
-Transisi: "Kita mulai dari latihan satu menit."</aside>
+Indikator di akhir sesi: (1) menandai ≥3 komponen hilang dalam 45 detik; (2) memperbaiki prompt jadi ≥4 komponen dalam 90 detik; (3) mengusulkan prompt lanjutan saat Demo A; (4) menemukan ≥1 kesalahan jawaban AI dan cara mengeceknya; (5) saat Demo B, sebelum B1 dijalankan, 2–3 mahasiswa mengusulkan 3–4 visual untuk Bu Sari beserta alasan pemilihan grafiknya.
+Transisi: "Kita mulai dari latihan singkat."</aside>
 </section>
 
 <!-- 4 -->
-<section class="slide dark" data-seg="Dasar prompt engineering" data-time="5–17" data-title="Aktivitas 1: apa yang hilang?">
+<section class="slide dark" data-seg="Dasar prompt engineering" data-time="6–15" data-title="Aktivitas 1: apa yang hilang?">
 <div class="head"><p class="eyebrow">Aktivitas 1</p><h2>Apa yang hilang dari prompt ini?</h2></div>
-<div style="display:flex;gap:14px;align-items:center"><span class="chip">1 menit · sendiri</span><button class="timer" data-sec="60">Mulai 1:00</button></div>
+<div style="display:flex;gap:14px;align-items:center"><span class="chip">45 detik · sendiri</span><button class="timer" data-sec="45">Mulai 0:45</button></div>
+<div class="row" style="align-items:center">
+<div class="col" style="gap:26px">
 <div class="prompt bad nocopy"><p class="plabel">Prompt buruk</p><p class="ptext big">Tolong analisis data mahasiswa kampus dan buatkan grafik yang bagus.</p></div>
 <p class="task">Tandai minimal tiga hal yang tidak ada. Tulis jawaban di kertas atau kolom chat.</p>
-<aside class="notes">Menit 5–6,5. Indikator tujuan 1.
-Klik tombol timer. Beri 1 menit. Jangan beri petunjuk dulu.
+</div>
+<img class="pic" src="asset/writing-prompt-web.jpg" alt="Ilustrasi mahasiswa menulis prompt ke asisten AI di laptop" style="width:540px;height:305px">
+</div>
+<aside class="notes">Menit 6–7,5. Indikator tujuan 1.
+Klik tombol timer. Beri 45 detik. Jangan beri petunjuk dulu.
 Setelah waktu habis, minta 3–4 mahasiswa membacakan jawaban. Catat di papan kata-kata yang muncul: "datanya apa?", "grafik apa?", "untuk siapa?".
 Kunci: tidak ada peran; konteks hanya "data mahasiswa kampus"; tugas "analisis" terlalu umum; format "grafik yang bagus" tidak jelas; tidak ada batasan. Benar bila ≥3 dari 5 disebut.
 Transisi: "Jawaban Anda ternyata bisa dikelompokkan jadi lima komponen."</aside>
@@ -226,7 +313,7 @@ Transisi: "Jawaban Anda ternyata bisa dikelompokkan jadi lima komponen."</aside>
 <tr><td><b>Batasan</b></td><td>Apa yang tidak boleh dilakukan?</td><td>“Jangan ubah data dulu.”</td><td class="step">Tidak ada</td></tr>
 </table>
 <p class="lv"><b>Level lanjut:</b> Format bisa berupa skema JSON atau kode pandas yang langsung bisa dijalankan.</p>
-<aside class="notes">Menit 6,5–8,5.
+<aside class="notes">Menit 7,5–9.
 Jembatan keledai: "Pak, Kasi Tau Film Baru" = Peran, Konteks, Tugas, Format, Batasan.
 Analogi untuk semester awal: bayangkan memberi tugas ke asisten baru yang belum kenal data kita. Apa saja yang perlu kita jelaskan?
 Klik untuk memunculkan kolom pembahasan Aktivitas 1, baris demi baris (5 klik setelah judul kolom).
@@ -257,7 +344,7 @@ Judul grafik berupa satu kalimat kesimpulan. Pakai satu warna dan tampilkan kode
 Laporkan nilai korelasi dan jumlah produk yang dipakai.
 Jelaskan artinya dalam bahasa awam, lalu jelaskan kenapa korelasi ini belum membuktikan sebab-akibat.</p></div><p class="why"><b>Lebih baik:</b> meminta ukuran, jumlah data (n), dan batas tafsir.</p></div>
 </div></div>
-<aside class="notes">Menit 8,5–12,5. Tiap tab: tampilkan versi buruk, tanya "apa yang kurang?", lalu klik untuk versi baik. Tombol panah otomatis berpindah tab.
+<aside class="notes">Menit 9–11,5. Tiap tab: tampilkan versi buruk, tanya "apa yang kurang?", lalu klik untuk versi baik. Tombol panah otomatis berpindah tab.
 Tab 1: versi baik membatasi AI agar tidak langsung menghitung; kita mau paham struktur dulu.
 Tab 2: grafik yang jelas spesifikasinya memberi hasil konsisten dan bisa dicek lewat kodenya.
 Tab 3: dari data kita, korelasi rating dengan unit terjual sekitar −0,71, tapi hanya dari 9 produk. Tanpa Basreng Pedas Level 5, korelasinya tinggal sekitar −0,39. Satu produk mengubah cerita: ini jebakan sampel kecil.
@@ -277,7 +364,7 @@ Sekarang: "kemasan bocor tapi rasanya enak" →</p></div></div>
 <div class="card"><h3>3 · Pecah tugas besar</h3><p>Satu prompt, satu tujuan. EDA lengkap = beberapa prompt berurutan.</p></div>
 <div class="card"><h3>4 · Iterasi</h3><p>Perbaiki berdasarkan hasil, jangan mulai dari nol.</p><div class="prompt"><p class="ptext">Judul grafiknya terlalu teknis. Ganti dengan kalimat kesimpulan untuk pemilik toko.</p></div></div>
 </div>
-<aside class="notes">Menit 12,5–14,5. Boleh dipercepat jika waktu molor.
+<aside class="notes">Menit 11,5–13. Boleh dipercepat jika waktu molor.
 Few-shot: contoh lebih kuat daripada penjelasan panjang. Coba prompt kartu 1 langsung di Claude bila ada waktu.
 Bertahap: berguna untuk verifikasi, karena kesalahan terlihat di langkah mana.
 Pecah tugas: ini yang akan kita lakukan di Demo A.
@@ -288,11 +375,11 @@ Transisi: "Sekarang giliran Anda menulis prompt."</aside>
 
 <!-- 8 -->
 <section class="slide dark" data-seg="Dasar prompt engineering" data-title="Latihan: perbaiki prompt">
-<div class="head"><p class="eyebrow">Latihan · 2 menit · berpasangan</p><h2>Perbaiki prompt ini dalam 2 menit</h2></div>
+<div class="head"><p class="eyebrow">Latihan · 90 detik · berpasangan</p><h2>Perbaiki prompt ini dalam 90 detik</h2></div>
 <div class="row" style="flex:1;min-height:0">
 <div class="col">
 <div class="prompt bad nocopy"><p class="plabel">Prompt buruk</p><p class="ptext big">Ringkas data penjualan ini.</p></div>
-<div style="display:flex;gap:12px;align-items:center"><button class="timer" data-sec="120">Mulai 2:00</button><span class="t26">Target: minimal 4 dari 5 komponen</span></div>
+<div style="display:flex;gap:12px;align-items:center"><button class="timer" data-sec="90">Mulai 1:30</button><span class="t26">Target: minimal 4 dari 5 komponen</span></div>
 <div class="prompt"><p class="plabel">Data Jan–Jun 2025 (CSV)</p><p class="ptext">bulan,transaksi,pendapatan_juta
 Jan,95,3.8
 Feb,100,4.3
@@ -311,18 +398,19 @@ Sajikan satu tabel ringkas, lalu tiga temuan, masing-masing satu kalimat.
 Jangan menebak penyebab naik-turunnya penjualan; tulis "perlu data tambahan" bila datanya tidak cukup.</p></div>
 </div>
 </div>
-<aside class="notes">Menit 14,5–17. Indikator tujuan 2.
+<aside class="notes">Menit 13–15. Indikator tujuan 2.
 Mahasiswa bisa menyalin data dengan tombol Salin, atau bagikan lewat grup chat peserta.
-Klik timer 2 menit. Ketik satu usulan mahasiswa di kotak kanan (layar proyektor), lalu hitung komponennya bersama.
+Klik timer 90 detik. Ketik satu usulan mahasiswa di kotak kanan (layar proyektor), lalu hitung komponennya bersama.
 Klik "Lihat contoh jawaban". Jawaban benar dari data: total 690 transaksi, rata-rata 115 per bulan, tertinggi Maret (160), terendah Januari (95), pendapatan Jan–Jun Rp37,6 juta.
 Kalau sempat, tempel contoh jawaban ke Claude dan tunjukkan hasilnya.
 Transisi: "Kita sudah pegang anatominya. Sekarang kita pakai untuk EDA dengan data lengkap."</aside>
 </section>
 
 <!-- 9 -->
-<section class="slide" data-seg="Prompt untuk analisis data" data-time="17–35" data-title="Dataset: Toko Keripik Bu Sari">
+<section class="slide" data-seg="Prompt untuk analisis data" data-time="15–29" data-title="Dataset: Toko Keripik Bu Sari">
 <div class="head"><p class="eyebrow">Dataset benang merah · fiktif</p><h2>Kenalan dengan Toko Keripik Bu Sari: 1.500 transaksi, 10 kolom</h2></div>
-<table class="t" style="font-size:23px">
+<div class="row">
+<table class="t" style="font-size:21px;flex:1;white-space:nowrap">
 <tr><th>Kolom</th><th>Contoh isi</th><th>Kolom</th><th>Contoh isi</th></tr>
 <tr><td><code>tanggal</code></td><td>2025-01-01</td><td><code>harga_satuan</code></td><td>17000</td></tr>
 <tr><td><code>kota</code></td><td>Bandung, Bekasi, Garut, …</td><td><code>jumlah</code></td><td>8</td></tr>
@@ -330,9 +418,11 @@ Transisi: "Kita sudah pegang anatominya. Sekarang kita pakai untuk EDA dengan da
 <tr><td><code>kategori_produk</code></td><td>Camilan Pedas</td><td><code>rating_pelanggan</code></td><td>1–5</td></tr>
 <tr><td><code>produk</code></td><td>Seblak Kering</td><td><code>metode_bayar</code></td><td>QRIS, Tunai, COD, …</td></tr>
 </table>
+<img class="pic" src="asset/toko-keripik-web.jpg" alt="Ilustrasi rak keripik UMKM dengan buku kas dan grafik penjualan di ponsel" style="width:300px;align-self:stretch;height:auto">
+</div>
 <p class="lead">UMKM kuliner Jawa Barat, Januari–Desember 2025. Toko dan angkanya fiktif, dibuat khusus untuk latihan.</p>
 <p class="lv"><b>Istilah:</b> EDA (Exploratory Data Analysis) = eksplorasi awal untuk memahami isi, kualitas, dan pola data. <b>Outlier</b> = nilai yang jauh berbeda dari kebanyakan data.</p>
-<aside class="notes">Menit 17–18,5. Bisa dipersingkat jadi 30 detik.
+<aside class="notes">Menit 15–15,5. Cukup 30 detik.
 Dataset ini sintetis (dibuat dengan kode), jadi aman dipakai tanpa masalah privasi. Ada masalah kualitas data yang sengaja disisipkan; tantang mahasiswa menemukannya nanti.
 Jika ingin dibagikan, kirim file CSV lewat grup chat peserta.
 Pertanyaan: "Dari 10 kolom ini, kolom mana yang menurut Anda paling rawan salah?"
@@ -354,7 +444,7 @@ Sertakan kode pandas yang kamu pakai.</p></div><div class="card"><p class="k">Ya
 <div class="pane"><div class="prompt"><p class="plabel">Prompt siap pakai</p><p class="ptext">Rumuskan 3 insight untuk pemilik toko.
 Tandai mana FAKTA dari data dan mana DUGAAN, beserta angka pendukungnya.</p></div><div class="card"><p class="k">Yang harus Anda cek</p><p>Setiap angka bisa ditelusuri ke tabel langkah 4; dugaan tidak disajikan sebagai fakta.</p></div></div>
 <p class="lv"><b>Belum bisa Python?</b> Anda tetap bisa membaca hasil dan bertanya “angka ini dari mana?”.</p>
-<aside class="notes">Menit 18,5–21. Tombol panah berpindah tab; atau klik tab.
+<aside class="notes">Menit 15,5–17,5. Tombol panah berpindah tab; atau klik tab.
 Tekankan pola tiap langkah: satu prompt, satu tujuan, lalu satu hal yang dicek manusia.
 Untuk yang belum bisa Python: tugas Anda bukan menyalin kode, tapi bertanya dan mencocokkan.
 Untuk semester atas: minta AI menulis assert/tes kecil, misalnya memastikan total = harga_satuan × jumlah.
@@ -370,7 +460,7 @@ Transisi: "Kenapa harus dicek? Karena ada empat jebakan yang sering terjadi."</a
 <div class="card"><h3>Korelasi dianggap sebab-akibat</h3><p>“Rating rendah tapi laris, berarti rating tidak penting.”</p><p><b>Cek:</b> tanya “data apa yang membuktikan sebabnya?”</p></div>
 <div class="card"><h3>Menyimpulkan dari sampel kecil</h3><p>Korelasi dari 9 produk berubah drastis karena satu produk.</p><p><b>Cek:</b> tanya “berapa banyak data di balik kesimpulan ini?”</p></div>
 </div>
-<aside class="notes">Menit 21–23.
+<aside class="notes">Menit 17,5–19.
 Contoh nyata dari data kita: korelasi rating vs unit terjual sekitar −0,71 dengan 9 produk; tanpa Basreng Pedas Level 5 menjadi sekitar −0,39.
 "Mengarang angka" sering disebut halusinasi. Cara melawannya bukan percaya atau tidak percaya, tetapi meminta jejak hitungan.
 Pertanyaan: "Pernah mengalami salah satu dari empat ini?"
@@ -379,7 +469,7 @@ Transisi: "Mari lihat semua ini langsung di Claude."</aside>
 
 <!-- 12 -->
 <section class="slide dark" data-seg="Prompt untuk analisis data" data-title="DEMO A: EDA dengan Claude">
-<div class="head"><p class="eyebrow">Demo live A · ±8 menit</p><h2>Dari “Analisis data ini” ke EDA terstruktur</h2></div>
+<div class="head"><p class="eyebrow">Demo live A · ±6 menit</p><h2>Dari “Analisis data ini” ke EDA terstruktur</h2></div>
 <div class="tabs"><button class="tab on">A1 · Asal</button><button class="tab">A2 · Struktur & kualitas</button><button class="tab">A3 · Cleaning & statistik</button><button class="tab">A4 · Insight & verifikasi</button></div>
 <div class="pane on"><div class="prompt bad"><p class="plabel">Sengaja kurang baik</p><p class="ptext big">Analisis data ini.</p></div><p class="why">Perhatikan: angka total berapa yang dilaporkan? Apakah masalah data disebut?</p></div>
 <div class="pane"><div class="prompt"><p class="plabel">Prompt A2</p><p class="ptext" style="font-size:21px">Kamu adalah analis data untuk sebuah UMKM kuliner di Jawa Barat (Toko Keripik Bu Sari).
@@ -400,7 +490,7 @@ Untuk tiap insight:
 - tandai apakah itu FAKTA dari data atau DUGAAN yang perlu data tambahan,
 - sertakan satu baris kode pandas untuk mengecek angka tersebut.
 Jangan menyimpulkan sebab-akibat tanpa data pendukung.</p></div><p class="why">Giliran Anda: usulkan satu prompt lanjutan untuk menggali insight nomor 3.</p></div>
-<aside class="notes">Menit 23–31. Ikuti skrip-demo.md. Buka Claude di tab lain, lampirkan penjualan_umkm_demo.csv. Salin prompt dengan tombol Salin.
+<aside class="notes">Menit 19–25,5. Ikuti skrip-demo.md. Buka Claude di tab lain, lampirkan penjualan_umkm_demo.csv. Salin prompt dengan tombol Salin.
 Angka acuan: mentah 1.500 baris, Rp136,7 juta; bersih 1.485 baris, Rp81,8 juta. Masalah: 46 rating kosong, 10 duplikat, 5 outlier jumlah (250–1.200), Bandung ditulis 4 cara, 8 total salah hitung. Puncak Maret Rp11,1 juta.
 Indikator tujuan 3: di A4 minta 2–3 mahasiswa mengusulkan prompt lanjutan; ketik satu.
 Jika demo gagal atau lambat: pindah ke slide C1 (cadangan Demo A) di akhir deck (tombol End, lalu ←).
@@ -409,7 +499,7 @@ Transisi: "AI tadi cukup rapi. Tapi bagaimana kalau jawabannya keliru? Kita lati
 
 <!-- 13 -->
 <section class="slide" data-seg="Prompt untuk analisis data" data-title="Aktivitas 2: temukan kesalahan AI">
-<div class="head"><p class="eyebrow">Aktivitas 2 · 3 menit · berpasangan</p><h2>Temukan kesalahan pada jawaban AI ini</h2></div>
+<div class="head"><p class="eyebrow">Aktivitas 2 · 2 menit · berpasangan</p><h2>Temukan kesalahan pada jawaban AI ini</h2></div>
 <div class="row">
 <div class="col" style="flex:1.6">
 <div class="prompt bad nocopy"><p class="plabel">Jawaban asisten AI (ringkasan Jan–Jun 2025)</p>
@@ -423,11 +513,11 @@ Transisi: "AI tadi cukup rapi. Tapi bagaimana kalau jawabannya keliru? Kita lati
 <div class="col">
 <table class="t" style="font-size:23px"><tr><th>Bulan</th><th class="num">Transaksi</th><th class="num">Rp juta</th></tr>
 <tr><td>Jan</td><td class="num">95</td><td class="num">3,8</td></tr><tr><td>Feb</td><td class="num">100</td><td class="num">4,3</td></tr><tr><td>Mar</td><td class="num">160</td><td class="num">11,1</td></tr><tr><td>Apr</td><td class="num">115</td><td class="num">5,7</td></tr><tr><td>Mei</td><td class="num">105</td><td class="num">6,1</td></tr><tr><td>Jun</td><td class="num">115</td><td class="num">6,6</td></tr></table>
-<button class="timer" data-sec="180">Mulai 3:00</button>
+<button class="timer" data-sec="120">Mulai 2:00</button>
 </div>
 </div>
-<aside class="notes">Menit 31–35. Indikator tujuan 4.
-Klik timer 3 menit. Pertanyaan: "Klaim mana yang salah atau tidak didukung data, dan bagaimana mengeceknya?" Bisa juga lewat polling angkat tangan per klaim.
+<aside class="notes">Menit 25,5–29. Indikator tujuan 4.
+Klik timer 2 menit. Pertanyaan: "Klaim mana yang salah atau tidak didukung data, dan bagaimana mengeceknya?" Bisa juga lewat polling angkat tangan per klaim.
 Setelah waktu habis, klik lima kali untuk membuka penilaian tiap klaim.
 Pesan kunci: klaim 4 paling berbahaya karena terdengar masuk akal. Data hanya menunjukkan kenaikan, bukan penyebabnya. Ramadan juga hanya dugaan, karena tidak ada kolom Ramadan.
 Klaim 1 dan 5 benar, tetapi tetap dicek: benar kali ini bukan jaminan benar berikutnya.
@@ -435,7 +525,7 @@ Transisi: "Data sudah bersih dan terverifikasi. Sekarang kita sajikan untuk Bu S
 </section>
 
 <!-- 14 -->
-<section class="slide" data-seg="Prompt untuk dashboard" data-time="35–50" data-title="Dari pertanyaan bisnis ke KPI">
+<section class="slide" data-seg="Prompt untuk dashboard" data-time="29–40" data-title="Dari pertanyaan bisnis ke KPI">
 <div class="head"><p class="eyebrow">Prompt untuk dashboard</p><h2>Dashboard dimulai dari pertanyaan, bukan dari grafik</h2></div>
 <div class="flow">
 <div class="card"><p class="k">1 · Pertanyaan Bu Sari</p><p style="font-size:27px;color:var(--ink)">“Kanal mana yang paling menguntungkan, dan kapan penjualan memuncak?”</p></div>
@@ -448,7 +538,7 @@ Transisi: "Data sudah bersih dan terverifikasi. Sekarang kita sajikan untuk Bu S
 Sebelum membuat dashboard, usulkan maksimal 3 KPI dan jenis grafik yang tepat untuk menjawab pertanyaan itu.
 Jelaskan alasan tiap pilihan dalam satu kalimat. Jangan buat dashboard dulu.</p></div>
 <p class="lv"><b>Istilah:</b> KPI (Key Performance Indicator) = angka kunci untuk menilai kinerja.</p>
-<aside class="notes">Menit 35–36,5.
+<aside class="notes">Menit 29–30.
 Kesalahan umum mahasiswa: langsung minta "buatkan dashboard". Hasilnya ramai tapi tidak menjawab apa-apa.
 Urutannya: pertanyaan pengguna → KPI → grafik. Prompt di slide ini menahan AI agar tidak langsung membuat dashboard.
 Pertanyaan: "Kalau Anda Bu Sari, pertanyaan apa lagi yang ingin dijawab dashboard?"
@@ -466,7 +556,7 @@ Transisi: "Setelah KPI, bagaimana memilih jenis grafik?"</aside>
 <tr><td><b>Distribusi</b></td><td>Histogram atau box plot</td><td>Berapa barang yang biasanya dibeli per transaksi?</td></tr>
 <tr><td><b>Hubungan</b></td><td>Scatter (diagram pencar)</td><td>Apakah produk berating tinggi lebih laris?</td></tr>
 </table>
-<aside class="notes">Menit 36,5–38.
+<aside class="notes">Menit 30–31.
 Aturan praktis, bukan hukum mutlak. Pie chart sulit dibaca jika bagiannya banyak, karena mata kita lemah membandingkan sudut.
 Contoh dari data: median jumlah barang per transaksi adalah 2 (setelah outlier dibuang); histogram akan memperlihatkannya.
 Transisi: "Mari uji dengan kuis cepat."</aside>
@@ -495,7 +585,7 @@ Transisi: "Mari uji dengan kuis cepat."</aside>
 <button class="opt" data-fb="Garis menyiratkan urutan waktu.">Garis</button>
 <p class="fb"></p></div>
 </div>
-<aside class="notes">Menit 38–40.
+<aside class="notes">Menit 31–32,5.
 Bacakan soal, minta mahasiswa menjawab serentak (angkat jari 1–4 atau polling), lalu klik jawaban di layar.
 Soal 3: tekankan bahwa 9 titik itu sedikit, dan Basreng akan tampak sebagai titik yang menjauh dari yang lain.
 Transisi: "Grafik sudah tepat. Bagaimana menyusunnya jadi dashboard yang enak dibaca?"</aside>
@@ -519,7 +609,7 @@ Transisi: "Grafik sudah tepat. Bagaimana menyusunnya jadi dashboard yang enak di
 <div class="prompt"><p class="plabel">Iterasi 3 · judul</p><p class="ptext">Ganti judul tiap grafik dengan kalimat kesimpulan, misalnya "Penjualan memuncak di bulan Maret".</p></div>
 </div>
 </div>
-<aside class="notes">Menit 40–42.
+<aside class="notes">Menit 32,5–34.
 "5 detik" adalah aturan praktis: pengguna harus menangkap pesan utama sekilas, bukan angka statistik dari riset.
 Prinsip 4 paling berdampak: judul "Pendapatan per bulan" vs "Penjualan memuncak di Maret". Yang kedua langsung memberi pesan.
 Untuk semester atas: setelah iterasi, minta AI menyebutkan angka mana yang berubah agar mudah diverifikasi.
@@ -528,7 +618,7 @@ Transisi: "Sekarang kita lihat semua ini di Demo B."</aside>
 
 <!-- 18 -->
 <section class="slide dark" data-seg="Prompt untuk dashboard" data-title="DEMO B: dashboard untuk Bu Sari">
-<div class="head"><p class="eyebrow">Demo live B · ±7 menit</p><h2>Dashboard untuk Bu Sari, lalu satu putaran iterasi</h2></div>
+<div class="head"><p class="eyebrow">Demo live B · ±5 menit</p><h2>Dashboard untuk Bu Sari, lalu satu putaran iterasi</h2></div>
 <div class="tabs"><button class="tab on">B1 · Pertanyaan → KPI</button><button class="tab">B2 · Dashboard awal</button><button class="tab">B3 · Iterasi desain</button></div>
 <div class="pane on"><div class="prompt"><p class="plabel">Prompt B1</p><p class="ptext">Pemilik Toko Keripik Bu Sari bertanya: "Kanal mana yang paling menguntungkan, dan kapan penjualan memuncak?"
 Sebelum membuat dashboard, usulkan maksimal 3 KPI dan jenis grafik yang tepat untuk menjawab pertanyaan itu.
@@ -540,7 +630,7 @@ Isi: 3 kartu KPI (total penjualan, jumlah transaksi, rata-rata rating), grafik t
 - maksimal 2 warna utama,
 - judul tiap grafik berupa kalimat kesimpulan, bukan sekadar nama grafik,
 - tambahkan satu kotak "3 hal yang perlu diperhatikan bulan depan".</p></div><p class="why">Baca satu rekomendasi AI: fakta dari data, atau dugaan?</p></div>
-<aside class="notes">Menit 42–49. Ikuti skrip-demo.md. Gunakan percakapan Demo A (data sudah bersih).
+<aside class="notes">Menit 34–39,5. Ikuti skrip-demo.md. Gunakan percakapan Demo A (data sudah bersih).
 Angka acuan dashboard: total Rp81,8 juta; 1.485 transaksi; rating rata-rata 4,02; puncak Maret; kanal terbesar Offline (Rp37,0 juta); produk terlaris (unit) Basreng Pedas Level 5.
 Indikator tujuan 5: sebelum menjalankan B1, minta 2–3 mahasiswa mengusulkan 3–4 visual untuk Bu Sari dan alasannya; bandingkan dengan usulan Claude.
 Di B3, pilih satu dari "3 hal" lalu tanyakan ke mahasiswa: fakta atau dugaan?
@@ -559,13 +649,13 @@ Transisi: "Dashboard tidak harus dibuat di Claude. Ini pilihan alat lain."</asid
 <tr><td><b>Power BI</b></td><td>Banyak dipakai industri; Power BI Desktop gratis di Windows.</td></tr>
 </table>
 <p class="lead">Prinsip prompt-nya sama: pertanyaan → KPI → grafik → iterasi.</p>
-<aside class="notes">Menit 49–50. Boleh dilewati jika waktu habis.
+<aside class="notes">Menit 39,5–40. Boleh dilewati jika waktu habis.
 Saran: mulai dari artifact Claude untuk membuat prototipe, lalu pindah ke Streamlit untuk portofolio atau Power BI/Looker Studio jika tempat magang memakainya.
 Transisi: "Satu bagian penting sebelum menutup: etika dan verifikasi."</aside>
 </section>
 
 <!-- 20 -->
-<section class="slide" data-seg="Etika dan verifikasi" data-time="50–55" data-title="Etika pemakaian AI">
+<section class="slide" data-seg="Etika dan verifikasi" data-time="40–44" data-title="Etika pemakaian AI">
 <div class="head"><p class="eyebrow">Etika</p><h2>AI mempercepat analisis, tetapi tanggung jawab tetap di Anda</h2></div>
 <div class="grid2">
 <div class="card"><h3>Privasi data</h3><p>Jangan unggah data pribadi atau rahasia: NIK, nomor HP, nilai mahasiswa lain. Anonimkan dulu.</p></div>
@@ -573,7 +663,7 @@ Transisi: "Satu bagian penting sebelum menutup: etika dan verifikasi."</aside>
 <div class="card"><h3>Integritas akademik</h3><p>Ikuti aturan mata kuliah. Jika memakai AI, nyatakan untuk apa dan bagaimana.</p></div>
 <div class="card"><h3>Kapan tidak memakai AI</h3><p>Data sensitif, keputusan berisiko tanpa verifikasi, atau saat tugas melatih kemampuan Anda sendiri.</p></div>
 </div>
-<aside class="notes">Menit 50–52,5.
+<aside class="notes">Menit 40–42.
 Privasi: dataset kita aman karena sintetis. Data nyata seperti data akademik mahasiswa atau data pelanggan tidak boleh diunggah sembarangan.
 Integritas: aturan penggunaan AI bisa berbeda antar mata kuliah; jika ragu, tanyakan ke dosen dan tuliskan pernyataan penggunaan AI di tugas.
 Pertanyaan: "Data apa di sekitar Anda yang TIDAK boleh diunggah ke AI?"
@@ -583,21 +673,24 @@ Transisi: "Supaya praktis, ini lima pertanyaan yang bisa Anda pakai setiap kali.
 <!-- 21 -->
 <section class="slide" data-seg="Etika dan verifikasi" data-title="Checklist verifikasi">
 <div class="head"><p class="eyebrow">Checklist verifikasi</p><h2>Lima pertanyaan sebelum Anda percaya hasil AI</h2></div>
-<div>
+<div class="row" style="align-items:center">
+<div style="flex:1">
 <div class="check"><span class="box"></span><div><p><b>Dari mana angka ini?</b></p><p class="s">Bisa ditelusuri ke kolom dan baris data.</p></div></div>
 <div class="check"><span class="box"></span><div><p><b>Sudah saya hitung ulang minimal satu angka?</b></p><p class="s">Dengan kode, pivot table, atau kalkulator.</p></div></div>
 <div class="check"><span class="box"></span><div><p><b>Data sudah dibersihkan? Berapa baris dibuang?</b></p><p class="s">Duplikat, outlier, dan nilai kosong.</p></div></div>
 <div class="check"><span class="box"></span><div><p><b>Ini fakta dari data atau dugaan?</b></p><p class="s">Sebab-akibat butuh bukti tambahan.</p></div></div>
 <div class="check"><span class="box"></span><div><p><b>Aman dibagikan?</b></p><p class="s">Tidak ada data pribadi atau rahasia.</p></div></div>
 </div>
-<aside class="notes">Menit 52,5–55.
+<img class="pic" src="asset/cek-keluaran-ai.jpg" alt="Ilustrasi kaca pembesar memeriksa grafik batang di samping jawaban AI yang ditandai peringatan" style="width:440px;height:248px">
+</div>
+<aside class="notes">Menit 42–44.
 Checklist ini juga ada di handout. Sarankan mahasiswa menempelnya di samping laptop.
 Hubungkan dengan Aktivitas 2: klaim 2 dan 3 gagal di butir 2, klaim 4 gagal di butir 4.
 Transisi: "Kita tutup dengan tiga hal yang perlu dibawa pulang."</aside>
 </section>
 
 <!-- 22 -->
-<section class="slide dark" data-seg="Penutup" data-time="55–60" data-title="Ringkasan">
+<section class="slide dark" data-seg="Penutup" data-time="44–50" data-title="Ringkasan">
 <div class="head"><p class="eyebrow">Ringkasan</p><h2>Tiga hal yang dibawa pulang</h2></div>
 <div style="flex:1;display:flex;align-items:center">
 <div class="big3">
@@ -605,7 +698,7 @@ Transisi: "Kita tutup dengan tiga hal yang perlu dibawa pulang."</aside>
 <div><p class="n">2</p><h3>Cek sebelum percaya</h3><p>Hitung ulang satu angka; pisahkan fakta dan dugaan.</p></div>
 <div><p class="n">3</p><h3>Mulai dari pertanyaan</h3><p>Pertanyaan → KPI → grafik → iterasi.</p></div>
 </div></div>
-<aside class="notes">Menit 55–56.
+<aside class="notes">Menit 44–45.
 Ulangi tiga poin dengan singkat. Kaitkan kembali dengan hook: Rp136,7 juta vs Rp81,8 juta.
 Transisi: "Sekarang waktunya tanya jawab."</aside>
 </section>
@@ -620,7 +713,7 @@ Transisi: "Sekarang waktunya tanya jawab."</aside>
 </div>
 <div style="flex:1"></div>
 <p class="lead">Dr. Andi Pujo Rahadi, M.Sc. · andi.pujo@itsb.ac.id<span id="matlink"></span></p>
-<aside class="notes">Menit 56–60.
+<aside class="notes">Menit 45–50.
 Gunakan pertanyaan pemantik bila belum ada yang bertanya. Tautan materi muncul otomatis di slide ini saat deck dibuka dari alamat web (misalnya setelah dideploy ke Vercel); saat dibuka sebagai file lokal, tautan tidak ditampilkan.
 Terima kasih. Tutup dengan mengingatkan handout.</aside>
 </section>
@@ -749,7 +842,7 @@ const deck={
   go:d=>d>0?next():prev(), key:k=>handleKey(k),
   timerToggle:()=>{if(T.run){T.acc+=Date.now()-T.start;T.run=false;}else{T.start=Date.now();T.run=true;}},
   timerReset:()=>{T.acc=0;T.run=false;},
-  timerText:()=>{const e=elapsed(),r=60*60000-e;return {e:mmss(e),r:(r<0?'lewat ':'sisa ')+mmss(Math.abs(r)),warn:r<5*60000,run:T.run};}
+  timerText:()=>{const e=elapsed(),r=50*60000-e;return {e:mmss(e),r:(r<0?'lewat ':'sisa ')+mmss(Math.abs(r)),warn:r<5*60000,run:T.run};}
 };
 window.deck=deck;
 
